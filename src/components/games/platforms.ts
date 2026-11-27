@@ -704,6 +704,33 @@ export function getPlatformCategory(platform: string): PlatformCategory | 'Other
   return 'Other';
 }
 
+export function getPlatformColor(platform: string): string {
+  const lower = canonicalizePlatform(platform).toLowerCase();
+  if (
+    lower === 'ios' ||
+    lower === 'macos' ||
+    lower.includes('apple') ||
+    lower.includes('iphone') ||
+    lower.includes('ipad')
+  ) {
+    return PLATFORM_CATEGORY_COLORS.PC;
+  }
+  return PLATFORM_CATEGORY_COLORS[getPlatformCategory(platform)];
+}
+
+export function getPlayingOnColor(playingOn: string): string {
+  const lower = canonicalizePlayingOn(playingOn).toLowerCase();
+  if (
+    lower === 'ios' ||
+    lower.includes('apple') ||
+    lower.includes('iphone') ||
+    lower.includes('ipad')
+  ) {
+    return PLATFORM_CATEGORY_COLORS.PC;
+  }
+  return PLAYING_ON_CATEGORY_COLORS[getPlayingOnCategory(playingOn)];
+}
+
 export function canonicalizePlayingOn(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) return '';

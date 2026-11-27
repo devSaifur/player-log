@@ -70,10 +70,10 @@ import {
   formatReleaseDate,
   formatShortDate,
   getPlatformCategory,
+  getPlatformColor,
   getPlayingOnCategory,
+  getPlayingOnColor,
   PLATFORM_CATEGORIES,
-  PLATFORM_CATEGORY_COLORS,
-  PLAYING_ON_CATEGORY_COLORS,
   SAMPLE_LIBRARY,
   SORT_OPTIONS,
   STATUS_META,
@@ -1254,11 +1254,7 @@ export default function LibraryWorkspace(props: {
                                 <span class="inline-flex items-center gap-2">
                                   <GlassStatusDot
                                     size="xs"
-                                    color={
-                                      PLATFORM_CATEGORY_COLORS[
-                                        getPlatformCategory(platform)
-                                      ]
-                                    }
+                                    color={getPlatformColor(platform)}
                                   />
                                   <span>{platform}</span>
                                 </span>
@@ -1305,11 +1301,7 @@ export default function LibraryWorkspace(props: {
                                 <span class="inline-flex items-center gap-2">
                                   <GlassStatusDot
                                     size="xs"
-                                    color={
-                                      PLAYING_ON_CATEGORY_COLORS[
-                                        getPlayingOnCategory(source)
-                                      ]
-                                    }
+                                    color={getPlayingOnColor(source)}
                                   />
                                   <span>{source}</span>
                                 </span>
@@ -1531,11 +1523,9 @@ export default function LibraryWorkspace(props: {
                                   >
                                     <GlassStatusDot
                                       size="xs"
-                                      color={
-                                        PLAYING_ON_CATEGORY_COLORS[
-                                          getPlayingOnCategory(game().playingOn)
-                                        ]
-                                      }
+                                      color={getPlayingOnColor(
+                                        game().playingOn,
+                                      )}
                                     />
                                     <span class="truncate" dir="auto">
                                       {game().playingOn}

@@ -18,7 +18,7 @@ import {
 import {
   canonicalizePlatform,
   formatPlatformShort,
-  getPlatformCategory,
+  getPlatformColor,
   PLATFORM_CATALOG,
   PLATFORM_CATEGORIES,
   PLATFORM_CATEGORY_COLORS,
@@ -116,10 +116,7 @@ export function PlatformPicker(props: {
             >
               <span
                 class="inline-flex shrink-0 items-center"
-                style={{
-                  color:
-                    PLATFORM_CATEGORY_COLORS[getPlatformCategory(platform)],
-                }}
+                style={{ color: getPlatformColor(platform) }}
               >
                 <PlatformItemBrandIcon
                   platform={platform}

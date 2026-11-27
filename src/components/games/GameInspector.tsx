@@ -58,8 +58,7 @@ import { CoverFallback, SodiumDoubledCap, SpectralMark } from './SpectralMark';
 import {
   FIELD_LIMITS,
   formatCount,
-  getPlayingOnCategory,
-  PLAYING_ON_CATEGORY_COLORS,
+  getPlayingOnColor,
   STATUS_META,
   STATUS_ORDER,
   type Game,
@@ -550,9 +549,7 @@ export function GameInspector(props: {
                 label="Playing On"
                 tint={
                   props.game.playingOn
-                    ? PLAYING_ON_CATEGORY_COLORS[
-                        getPlayingOnCategory(props.game.playingOn)
-                      ]
+                    ? getPlayingOnColor(props.game.playingOn)
                     : 'var(--lg-accent-ink)'
                 }
                 icon={

@@ -21,9 +21,8 @@ import { SyncStatusControl } from './SyncStatusControl';
 import {
   FIELD_LIMITS,
   formatCount,
-  getPlayingOnCategory,
+  getPlayingOnColor,
   PLATFORM_CATEGORY_COLORS,
-  PLAYING_ON_CATEGORY_COLORS,
   STATUS_META,
   STATUS_ORDER,
   type GameStatus,
@@ -260,11 +259,7 @@ export function NavigationRail(props: {
                               props.filter.kind === 'playingOn' &&
                               props.filter.playingOn === source
                             }
-                            tint={
-                              PLAYING_ON_CATEGORY_COLORS[
-                                getPlayingOnCategory(source)
-                              ]
-                            }
+                            tint={getPlayingOnColor(source)}
                             icon={
                               <PlayingOnBrandIcon
                                 source={source}

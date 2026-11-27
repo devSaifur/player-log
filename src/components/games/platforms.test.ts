@@ -6,7 +6,9 @@ import {
   formatPlatformShort,
   getAvailablePlayingOnOptions,
   getPlatformCategory,
+  getPlatformColor,
   getPlayingOnCategory,
+  getPlayingOnColor,
   inferDefaultPlatformForPlayingOn,
   isPlayingOnAllowedForPlatforms,
   migrateLegacyPlatform,
@@ -56,6 +58,12 @@ describe('platform & playing-on taxonomy', () => {
     expect(formatPlatformShort('Nintendo Switch')).toBe('Switch');
     expect(formatPlatformShort('PC')).toBe('PC');
     expect(formatPlatformShort('iOS')).toBe('iOS');
+
+    expect(getPlatformColor('iOS')).toBe(getPlatformColor('macOS'));
+    expect(getPlatformColor('iOS')).not.toBe(getPlatformColor('Android'));
+    expect(getPlayingOnColor('iOS')).toBe(getPlatformColor('macOS'));
+    expect(getPlayingOnColor('Apple Arcade')).toBe(getPlatformColor('macOS'));
+    expect(getPlayingOnColor('iOS')).not.toBe(getPlayingOnColor('Android'));
   });
 
   test('keeps only single Emulation option in catalog and collapses legacy emulator names', () => {

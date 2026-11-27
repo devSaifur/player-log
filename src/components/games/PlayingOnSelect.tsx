@@ -16,7 +16,7 @@ import {
 import {
   canonicalizePlayingOn,
   getAvailablePlayingOnOptions,
-  getPlayingOnCategory,
+  getPlayingOnColor,
   PLAYING_ON_CATEGORIES,
   PLAYING_ON_CATEGORY_COLORS,
   type PlayingOnOption,
@@ -106,7 +106,7 @@ export function PlayingOnSelect(props: {
           <Show when={props.value && !props.hideDot}>
             <GlassStatusDot
               size="xs"
-              color={PLAYING_ON_CATEGORY_COLORS[getPlayingOnCategory(props.value)]}
+              color={getPlayingOnColor(props.value)}
             />
           </Show>
           <span class="truncate">
