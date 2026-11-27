@@ -1,6 +1,6 @@
 // Lightweight local-first Service Worker for caching external game cover art
 // (e.g. RAWG media.rawg.io) so covers load instantaneously offline across visits.
-const COVER_CACHE_NAME = 'my-games-covers-v1';
+const COVER_CACHE_NAME = 'player-log-covers-v1';
 const CACHEABLE_IMAGE_HOSTS = new Set(['media.rawg.io']);
 
 self.addEventListener('install', (event) => {
@@ -14,7 +14,12 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((k) => k.startsWith('my-games-covers-') && k !== COVER_CACHE_NAME)
+            .filter(
+              (k) =>
+                (k.startsWith('player-log-covers-') ||
+                  k.startsWith('my-games-covers-')) &&
+                k !== COVER_CACHE_NAME,
+            )
             .map((k) => caches.delete(k)),
         ),
       )
