@@ -2,8 +2,8 @@ import Check from '@lucide/solid/icons/check';
 import Plus from '@lucide/solid/icons/plus';
 import X from '@lucide/solid/icons/x';
 import type { JSX } from '@solidjs/web';
+import { cn, type ClassValue } from 'cn';
 import { Show } from 'solid-js';
-import { cx } from './cx';
 import { GlassChip } from './GlassChip';
 import { GlassSectionLabel } from './GlassSectionLabel';
 
@@ -11,12 +11,12 @@ export interface GlassPickerSectionProps {
   title: string;
   icon?: JSX.Element;
   children: JSX.Element;
-  class?: string;
+  class?: ClassValue;
 }
 
 export function GlassPickerSection(props: GlassPickerSectionProps) {
   return (
-    <div class={props.class}>
+    <div class={props.class ? cn(props.class) : undefined}>
       <GlassSectionLabel size="xs" icon={props.icon} class="mb-1.5 px-1">
         {props.title}
       </GlassSectionLabel>
@@ -29,7 +29,7 @@ export interface GlassPickerOptionProps {
   label: string;
   selected: boolean;
   onSelect: () => void;
-  class?: string;
+  class?: ClassValue;
 }
 
 export function GlassPickerOption(props: GlassPickerOptionProps) {
@@ -52,14 +52,17 @@ export function GlassPickerOption(props: GlassPickerOptionProps) {
 export interface GlassPickerCustomActionProps {
   label: string;
   onClick: () => void;
-  class?: string;
+  class?: ClassValue;
 }
 
 export function GlassPickerCustomAction(props: GlassPickerCustomActionProps) {
   return (
     <button
       type="button"
-      class={cx('ui-picker-custom', props.class)}
+      class={cn(
+        'flex w-full cursor-pointer items-center gap-2 rounded-xl border border-dashed border-white/22 bg-(--lg-accent-chip) px-2.5 py-2 text-left text-[13.5px] text-(--ink-bone) transition-[transform,border-color,color] duration-(--ui-duration-base) ease-(--ease-plate) hover:border-(--lg-accent-border) hover:text-white active:scale-[0.98]',
+        props.class,
+      )}
       onClick={() => props.onClick()}
     >
       <Plus strokeWidth={1.7} aria-hidden="true" class="size-3.5 shrink-0" />
@@ -71,14 +74,17 @@ export function GlassPickerCustomAction(props: GlassPickerCustomActionProps) {
 export interface GlassPickerClearActionProps {
   label?: string;
   onClick: () => void;
-  class?: string;
+  class?: ClassValue;
 }
 
 export function GlassPickerClearAction(props: GlassPickerClearActionProps) {
   return (
     <button
       type="button"
-      class={cx('ui-picker-clear', props.class)}
+      class={cn(
+        'flex w-full cursor-pointer items-center justify-between rounded-[10px] px-2.5 py-1.5 text-left text-xs text-(--ink-muted) transition-colors duration-(--ui-duration-base) ease-(--ease-plate) hover:bg-(--ui-surface-hover) hover:text-(--ink-bone)',
+        props.class,
+      )}
       onClick={() => props.onClick()}
     >
       <span>{props.label ?? 'Clear selection'}</span>
@@ -87,9 +93,17 @@ export function GlassPickerClearAction(props: GlassPickerClearActionProps) {
   );
 }
 
-export function GlassPickerEmpty(props: { message: string }) {
+export function GlassPickerEmpty(props: {
+  message: string;
+  class?: ClassValue;
+}) {
   return (
-    <p class="px-2 py-3 text-center text-xs text-[var(--ink-muted)]">
+    <p
+      class={cn(
+        'px-2 py-3 text-center text-xs text-(--ink-muted)',
+        props.class,
+      )}
+    >
       {props.message}
     </p>
   );

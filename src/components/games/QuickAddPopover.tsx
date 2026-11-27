@@ -27,6 +27,12 @@ import {
   type GameStatus,
 } from './types';
 
+const QUICK_ADD_TRIGGER_CLASS = glassButtonClass({
+  variant: 'primary',
+  size: 'lg',
+  class: 'gap-2 px-4',
+});
+
 export function QuickAddPopover(props: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -118,11 +124,7 @@ export function QuickAddPopover(props: {
     <GlassPopover open={props.open} onOpenChange={props.onOpenChange}>
       <GlassPopoverTrigger
         aria-keyshortcuts={addHint.ariaKeyshortcuts()}
-        class={glassButtonClass({
-          variant: 'primary',
-          size: 'lg',
-          class: 'gap-2 px-4',
-        })}
+        class={QUICK_ADD_TRIGGER_CLASS}
       >
         <Plus strokeWidth={1.8} aria-hidden="true" class="size-4 shrink-0" />
         <span>Add Game</span>

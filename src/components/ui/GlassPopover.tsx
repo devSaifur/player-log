@@ -1,4 +1,5 @@
 import X from '@lucide/solid/icons/x';
+import type { JSX } from '@solidjs/web';
 import {
   Popover,
   PopoverClose,
@@ -7,11 +8,11 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from '@ui-sdk/solid/popover';
-import type { JSX } from '@solidjs/web';
+import { cn, type ClassValue } from 'cn';
 import type { ComponentProps } from 'solid-js';
 import { omit, Show } from 'solid-js';
-import { cx } from './cx';
 import { glassButtonClass, type GlassButtonSize } from './GlassButton';
+import { DIALOG_TITLE_CLASS } from './GlassDialog';
 
 export {
   Popover as GlassPopover,
@@ -21,7 +22,7 @@ export {
 
 export interface GlassPopoverContentProps
   extends Omit<ComponentProps<typeof PopoverContent>, 'class'> {
-  class?: string;
+  class?: ClassValue;
 }
 
 export function GlassPopoverContent(props: GlassPopoverContentProps) {
@@ -32,7 +33,7 @@ export function GlassPopoverContent(props: GlassPopoverContentProps) {
       side={props.side ?? 'bottom'}
       align={props.align ?? 'start'}
       sideOffset={props.sideOffset ?? 6}
-      class={cx('z-50 text-[var(--ink-bone)]', props.class)}
+      class={cn('z-50 text-(--ink-bone)', props.class)}
       {...rest}
     />
   );
@@ -43,16 +44,21 @@ export interface GlassPopoverHeaderProps {
   description?: JSX.Element;
   closeAriaLabel?: string;
   closeSize?: GlassButtonSize;
-  class?: string;
+  class?: ClassValue;
 }
 
 export function GlassPopoverHeader(props: GlassPopoverHeaderProps) {
   return (
-    <div class={cx('ui-popover-head', props.class)}>
+    <div
+      class={cn(
+        'flex items-start justify-between gap-3 border-b border-(--ui-divider) pb-3',
+        props.class,
+      )}
+    >
       <div class="min-w-0">
-        <PopoverTitle class="ui-dialog-title">{props.title}</PopoverTitle>
+        <PopoverTitle class={DIALOG_TITLE_CLASS}>{props.title}</PopoverTitle>
         <Show when={props.description}>
-          <PopoverDescription class="mt-1 text-[13px] leading-relaxed text-[var(--ink-secondary)]">
+          <PopoverDescription class="mt-1 text-[13px] leading-relaxed text-(--ink-secondary)">
             {props.description}
           </PopoverDescription>
         </Show>
@@ -72,9 +78,18 @@ export function GlassPopoverHeader(props: GlassPopoverHeaderProps) {
 
 export interface GlassPopoverFooterProps {
   children: JSX.Element;
-  class?: string;
+  class?: ClassValue;
 }
 
 export function GlassPopoverFooter(props: GlassPopoverFooterProps) {
-  return <div class={cx('ui-popover-footer', props.class)}>{props.children}</div>;
+  return (
+    <div
+      class={cn(
+        'flex items-center justify-between gap-2 border-t border-(--ui-divider) pt-3',
+        props.class,
+      )}
+    >
+      {props.children}
+    </div>
+  );
 }

@@ -18,7 +18,7 @@ describe('<GlassToastRegion />', () => {
     expect(await screen.findByText('Moved to Playing')).toBeInTheDocument();
     const region = document.querySelector('[data-slot="toast-region"]');
     expect(region).toHaveAttribute('data-side', 'top');
-    expect(region).toHaveAttribute('data-align', 'end');
+    expect(region).toHaveAttribute('data-align', 'center');
 
     toaster.dismiss();
   });

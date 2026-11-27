@@ -4,7 +4,15 @@ import RefreshCw from '@lucide/solid/icons/refresh-cw';
 import TriangleAlert from '@lucide/solid/icons/triangle-exclamation-point';
 import Wifi from '@lucide/solid/icons/wifi';
 import WifiOff from '@lucide/solid/icons/wifi-off';
-import { createMemo, createSignal, Show, useContext } from 'solid-js';
+import { cn } from 'cn';
+import {
+  createMemo,
+  createSignal,
+  Match,
+  Show,
+  Switch,
+  useContext,
+} from 'solid-js';
 import type { SyncStatusState } from '../../lib/sync';
 import {
   GlassButton,
@@ -21,6 +29,29 @@ import {
   GlassSurface,
 } from '../ui';
 import { GamesContext } from './games-store';
+
+const SYNC_TRIGGER_CLASS = glassButtonClass({
+  variant: 'control',
+  size: 'sm',
+  class: 'h-[30px] px-2.5 text-[12.5px]',
+});
+const CLOSE_BTN_CLASS = glassButtonClass({ variant: 'secondary' });
+
+const CONNECTIVITY_META = {
+  online: { label: 'Online', textClass: 'text-(--emit-completed)' },
+  checking: { label: 'Checking…', textClass: 'text-(--emit-backlog)' },
+  offline: { label: 'Offline', textClass: 'text-(--ink-muted)' },
+} as const;
+
+const DOT_BACKLOG =
+  'bg-(--emit-backlog) shadow-[0_0_8px_var(--emit-backlog-border)]';
+const DOT_PLAYING =
+  'bg-(--emit-playing) shadow-[0_0_8px_var(--emit-playing-border)]';
+const DOT_COMPLETED =
+  'bg-(--emit-completed) shadow-[0_0_8px_var(--emit-completed-border)]';
+const DOT_ERROR =
+  'bg-(--emit-dropped) shadow-[0_0_8px_var(--emit-dropped-border)]';
+const DOT_OFFLINE = 'bg-(--ink-muted) shadow-none';
 
 function formatRelativeTime(timestamp: number | null): string {
   if (!timestamp) return 'Not synced yet';
@@ -44,24 +75,35 @@ function getIndicatorMeta(
   pulse: boolean;
   label: string;
   busy: boolean;
+  dotClass: string;
 } {
   switch (phase) {
     case 'checking-connection':
-      return { pulse: true, label: 'Checking…', busy: true };
+      return { pulse: true, label: 'Checking…', busy: true, dotClass: DOT_BACKLOG };
     case 'connecting':
-      return { pulse: true, label: 'Connecting…', busy: true };
+      return { pulse: true, label: 'Connecting…', busy: true, dotClass: DOT_BACKLOG };
     case 'syncing':
-      return { pulse: true, label: 'Syncing…', busy: true };
+      return { pulse: true, label: 'Syncing…', busy: true, dotClass: DOT_PLAYING };
     case 'synced':
-      return { pulse: false, label: 'Synced', busy: false };
+      return { pulse: false, label: 'Synced', busy: false, dotClass: DOT_COMPLETED };
     case 'conflict':
-      return { pulse: false, label: `Conflict (${conflictCount})`, busy: false };
+      return {
+        pulse: false,
+        label: `Conflict (${conflictCount})`,
+        busy: false,
+        dotClass: DOT_PLAYING,
+      };
     case 'error':
-      return { pulse: false, label: 'Sync issue', busy: false };
+      return { pulse: false, label: 'Sync issue', busy: false, dotClass: DOT_ERROR };
     case 'offline':
-      return { pulse: false, label: 'Offline', busy: false };
+      return { pulse: false, label: 'Offline', busy: false, dotClass: DOT_OFFLINE };
     default:
-      return { pulse: false, label: 'Saved on device', busy: false };
+      return {
+        pulse: false,
+        label: 'Saved on device',
+        busy: false,
+        dotClass: DOT_COMPLETED,
+      };
   }
 }
 
@@ -76,41 +118,47 @@ export function SyncStatusControl(props: {
   const conflictCount = createMemo(() => status().conflicts.length);
   const meta = createMemo(() => getIndicatorMeta(phase(), conflictCount()), {
     equals: (a, b) =>
-      a.pulse === b.pulse && a.label === b.label && a.busy === b.busy,
+      a.pulse === b.pulse &&
+      a.label === b.label &&
+      a.busy === b.busy &&
+      a.dotClass === b.dotClass,
   });
+  const connectivityMeta = createMemo(
+    () => CONNECTIVITY_META[status().connectivity],
+  );
+
+  const renderStatusIndicator = () => (
+    <>
+      <GlassStatusDot
+        size="sm"
+        pulse={meta().pulse}
+        data-sync-phase={phase()}
+        class={meta().dotClass}
+      />
+      <span class="truncate">{meta().label}</span>
+    </>
+  );
 
   return (
-    <footer class="app-rail-footer flex items-center justify-between gap-2 border-t text-[var(--ink-secondary)]">
+    <footer class="mx-3.5 mt-3 flex items-center justify-between gap-2 border-t border-(--ui-divider) px-0.5 pt-3 font-sans text-[13.5px] text-(--ink-secondary)">
       <Show
         when={conflictCount() > 0 && Boolean(props.onOpenConflicts)}
         fallback={
           <span
-            class="inline-flex min-w-0 items-center gap-2 text-[var(--ink-secondary)]"
+            class="inline-flex min-w-0 items-center gap-2 text-(--ink-secondary)"
             data-sync-phase={phase()}
           >
-            <GlassStatusDot
-              size="sm"
-              pulse={meta().pulse}
-              data-sync-phase={phase()}
-              class="app-sync-dot"
-            />
-            <span class="truncate">{meta().label}</span>
+            {renderStatusIndicator()}
           </span>
         }
       >
         <button
           type="button"
           data-sync-phase={phase()}
-          class="app-sync-conflict-link inline-flex min-w-0 cursor-pointer items-center gap-2 font-medium text-[var(--emit-playing)]"
+          class="inline-flex min-w-0 cursor-pointer items-center gap-2 font-medium text-(--emit-playing) transition-opacity duration-(--ui-duration-base) ease-(--ease-plate) hover:opacity-85"
           onClick={() => props.onOpenConflicts?.()}
         >
-          <GlassStatusDot
-            size="sm"
-            pulse={meta().pulse}
-            data-sync-phase={phase()}
-            class="app-sync-dot"
-          />
-          <span class="truncate">{meta().label}</span>
+          {renderStatusIndicator()}
         </button>
       </Show>
 
@@ -118,39 +166,32 @@ export function SyncStatusControl(props: {
         <GlassPopoverTrigger
           aria-label="Open sync status and controls"
           data-open={popoverOpen() ? 'true' : 'false'}
-          class={glassButtonClass({
-            variant: 'control',
-            size: 'sm',
-            class: 'h-[30px] px-2.5 text-[12.5px]',
-          })}
+          class={SYNC_TRIGGER_CLASS}
         >
-          <Show
-            when={conflictCount() > 0}
+          <Switch
             fallback={
-              <Show
-                when={status().connectivity === 'offline'}
-                fallback={
-                  <Cloud
-                    strokeWidth={1.7}
-                    aria-hidden="true"
-                    class="size-3.5 shrink-0"
-                  />
-                }
-              >
-                <CloudOff
-                  strokeWidth={1.7}
-                  aria-hidden="true"
-                  class="size-3.5 shrink-0 text-[var(--ink-muted)]"
-                />
-              </Show>
+              <Cloud
+                strokeWidth={1.7}
+                aria-hidden="true"
+                class="size-3.5 shrink-0"
+              />
             }
           >
-            <TriangleAlert
-              strokeWidth={1.8}
-              aria-hidden="true"
-              class="size-3.5 shrink-0 text-[var(--emit-playing)]"
-            />
-          </Show>
+            <Match when={conflictCount() > 0}>
+              <TriangleAlert
+                strokeWidth={1.8}
+                aria-hidden="true"
+                class="size-3.5 shrink-0 text-(--emit-playing)"
+              />
+            </Match>
+            <Match when={status().connectivity === 'offline'}>
+              <CloudOff
+                strokeWidth={1.7}
+                aria-hidden="true"
+                class="size-3.5 shrink-0 text-(--ink-muted)"
+              />
+            </Match>
+          </Switch>
           <span>Sync</span>
         </GlassPopoverTrigger>
 
@@ -169,10 +210,10 @@ export function SyncStatusControl(props: {
 
           <GlassPropertyList variant="well" class="mt-3.5">
             <GlassPropertyRow variant="key-value" label="Device">
-              <span class="font-medium text-[var(--emit-completed)]">
+              <span class="font-medium text-(--emit-completed)">
                 Saved
                 <Show when={status().pendingChanges > 0}>
-                  <span class="tabular font-mono text-xs text-[var(--emit-playing)]">
+                  <span class="tabular font-mono text-xs text-(--emit-playing)">
                     {' '}
                     ({status().pendingChanges} unsynced)
                   </span>
@@ -182,14 +223,10 @@ export function SyncStatusControl(props: {
 
             <GlassPropertyRow variant="key-value" label="Connection">
               <span
-                class={[
+                class={cn(
                   'inline-flex items-center gap-1.5 font-medium',
-                  status().connectivity === 'online'
-                    ? 'text-[var(--emit-completed)]'
-                    : status().connectivity === 'checking'
-                      ? 'text-[var(--emit-backlog)]'
-                      : 'text-[var(--ink-muted)]',
-                ]}
+                  connectivityMeta().textClass,
+                )}
               >
                 <Show
                   when={status().connectivity === 'offline'}
@@ -199,18 +236,12 @@ export function SyncStatusControl(props: {
                 >
                   <WifiOff strokeWidth={1.7} aria-hidden="true" class="size-3.5" />
                 </Show>
-                <span>
-                  {status().connectivity === 'online'
-                    ? 'Online'
-                    : status().connectivity === 'checking'
-                      ? 'Checking…'
-                      : 'Offline'}
-                </span>
+                <span>{connectivityMeta().label}</span>
               </span>
             </GlassPropertyRow>
 
             <GlassPropertyRow variant="key-value" label="Last Sync">
-              <span class="tabular font-mono text-xs text-[var(--ink-secondary)]">
+              <span class="tabular font-mono text-xs text-(--ink-secondary)">
                 {formatRelativeTime(status().lastSyncedAt)}
               </span>
             </GlassPropertyRow>
@@ -253,16 +284,14 @@ export function SyncStatusControl(props: {
             >
               <span
                 aria-hidden="true"
-                class={['inline-flex shrink-0', { 'animate-spin': meta().busy }]}
+                class={cn('inline-flex shrink-0', meta().busy && 'animate-spin')}
               >
                 <RefreshCw strokeWidth={1.7} class="size-3.5 shrink-0" />
               </span>
               <span>Sync Now</span>
             </GlassButton>
 
-            <GlassPopoverClose class={glassButtonClass({ variant: 'secondary' })}>
-              Close
-            </GlassPopoverClose>
+            <GlassPopoverClose class={CLOSE_BTN_CLASS}>Close</GlassPopoverClose>
           </GlassPopoverFooter>
         </GlassPopoverContent>
       </GlassPopover>

@@ -10,6 +10,7 @@ import type {
   SyncableGameField,
 } from '../../lib/sync';
 import {
+  cnVariants,
   GlassButton,
   GlassEmptyState,
   GlassModal,
@@ -20,6 +21,51 @@ import {
   glassSurfaceClass,
 } from '../ui';
 import { GamesContext } from './games-store';
+
+const CONFLICT_CARD_CLASS = glassSurfaceClass('card', 'overflow-hidden');
+
+const conflictChoiceVariants = cnVariants({
+  base: 'rounded-(--ui-radius-md) border border-(--border-hairline) bg-(--lg-capsule-bg) p-3 shadow-[shadow:var(--lg-rim-subtle)] transition-[transform,background-color,border-color] duration-(--ui-duration-base) ease-(--ease-plate)',
+  variants: {
+    interactive: {
+      true: 'cursor-pointer text-left hover:border-(--border-strong) hover:bg-(--lg-control-bg) active:scale-[0.985]',
+    },
+    selected: {
+      local:
+        'border-(--lg-accent-border) bg-(--lg-accent-chip) shadow-[shadow:var(--lg-rim)]',
+      remote:
+        'border-(--emit-backlog-border) bg-(--emit-backlog-tint) shadow-[shadow:var(--lg-rim)]',
+    },
+  },
+});
+
+const STATIC_CONFLICT_CHOICE_CLASS = conflictChoiceVariants();
+
+function FieldChoiceButton(props: {
+  label: string;
+  side: 'local' | 'remote';
+  selected: boolean;
+  valueText: string;
+  onSelect: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={props.selected ? 'true' : 'false'}
+      data-selected={props.selected ? props.side : 'false'}
+      class={conflictChoiceVariants({
+        interactive: true,
+        selected: props.selected ? props.side : undefined,
+      })}
+      onClick={() => props.onSelect()}
+    >
+      <GlassSectionLabel size="xs">{props.label}</GlassSectionLabel>
+      <div class="mt-1 text-sm break-words text-(--ink-bone)">
+        {props.valueText}
+      </div>
+    </button>
+  );
+}
 
 function formatFieldValue(field: SyncableGameField, value: unknown): string {
   if (value === null || value === undefined || value === '') return '—';
@@ -142,8 +188,8 @@ export function ConflictResolverModal(props: {
         >
           <For each={conflicts()}>
             {(conflict) => (
-              <article class={glassSurfaceClass('card', 'overflow-hidden')}>
-                <div class="app-conflict-card-head flex flex-wrap items-center justify-between gap-2.5 border-b px-4 py-3">
+              <article class={CONFLICT_CARD_CLASS}>
+                <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/8 bg-white/3 px-4 py-3">
                   <div class="min-w-0">
                     <h3 class="truncate text-base font-semibold text-[var(--ink-bone)]">
                       {conflict.title}
@@ -210,19 +256,19 @@ export function ConflictResolverModal(props: {
                   when={conflict.kind === 'field-conflict'}
                   fallback={
                     <div class="grid gap-3 p-4 text-sm sm:grid-cols-2">
-                      <div class="app-conflict-choice p-3">
+                      <div class={STATIC_CONFLICT_CHOICE_CLASS}>
                         <GlassSectionLabel size="xs">
                           This Device
                         </GlassSectionLabel>
-                        <p class="mt-1.5 text-[var(--ink-bone)]">
+                        <p class="mt-1.5 text-(--ink-bone)">
                           {conflict.localGame
                             ? `Present (${conflict.localGame.status}, ${conflict.localGame.playtimeHours ?? 0}h)`
                             : 'Deleted on this device'}
                         </p>
                       </div>
-                      <div class="app-conflict-choice p-3">
+                      <div class={STATIC_CONFLICT_CHOICE_CLASS}>
                         <GlassSectionLabel size="xs">Cloud</GlassSectionLabel>
-                        <p class="mt-1.5 text-[var(--ink-bone)]">
+                        <p class="mt-1.5 text-(--ink-bone)">
                           {conflict.remoteGame
                             ? `Present (${conflict.remoteGame.status}, ${conflict.remoteGame.playtimeHours ?? 0}h)`
                             : 'Deleted in cloud'}
@@ -250,63 +296,38 @@ export function ConflictResolverModal(props: {
                           </GlassSectionLabel>
 
                           <div class="grid gap-2 sm:grid-cols-2">
-                            <button
-                              type="button"
-                              aria-pressed={
+                            <FieldChoiceButton
+                              label="This Device"
+                              side="local"
+                              selected={
                                 selectionsByGame()[conflict.gameId]?.[
                                   diff.field
                                 ] === 'local'
-                                  ? 'true'
-                                  : 'false'
                               }
-                              data-selected={
-                                selectionsByGame()[conflict.gameId]?.[
-                                  diff.field
-                                ] === 'local'
-                                  ? 'local'
-                                  : 'false'
-                              }
-                              class="app-conflict-choice cursor-pointer p-3 text-left"
-                              onClick={() =>
+                              valueText={formatFieldValue(
+                                diff.field,
+                                diff.localValue,
+                              )}
+                              onSelect={() =>
                                 pickField(conflict.gameId, diff.field, 'local')
                               }
-                            >
-                              <GlassSectionLabel size="xs">
-                                This Device
-                              </GlassSectionLabel>
-                              <div class="mt-1 text-sm break-words text-[var(--ink-bone)]">
-                                {formatFieldValue(diff.field, diff.localValue)}
-                              </div>
-                            </button>
-
-                            <button
-                              type="button"
-                              aria-pressed={
+                            />
+                            <FieldChoiceButton
+                              label="Cloud"
+                              side="remote"
+                              selected={
                                 selectionsByGame()[conflict.gameId]?.[
                                   diff.field
                                 ] === 'remote'
-                                  ? 'true'
-                                  : 'false'
                               }
-                              data-selected={
-                                selectionsByGame()[conflict.gameId]?.[
-                                  diff.field
-                                ] === 'remote'
-                                  ? 'remote'
-                                  : 'false'
-                              }
-                              class="app-conflict-choice cursor-pointer p-3 text-left"
-                              onClick={() =>
+                              valueText={formatFieldValue(
+                                diff.field,
+                                diff.remoteValue,
+                              )}
+                              onSelect={() =>
                                 pickField(conflict.gameId, diff.field, 'remote')
                               }
-                            >
-                              <GlassSectionLabel size="xs">
-                                Cloud
-                              </GlassSectionLabel>
-                              <div class="mt-1 text-sm break-words text-[var(--ink-bone)]">
-                                {formatFieldValue(diff.field, diff.remoteValue)}
-                              </div>
-                            </button>
+                            />
                           </div>
                         </div>
                       )}

@@ -23,7 +23,7 @@ export const THEME_STORAGE_KEY = 'my-games-theme';
 export const THEME_OPTIONS: ThemeOption[] = [
   {
     value: 'volt',
-    label: 'Volt Glass',
+    label: 'Volt',
     shortLabel: 'Volt',
     caption: 'Smoked graphite & electric lime',
     surface: '#2a2a2d',
@@ -32,7 +32,7 @@ export const THEME_OPTIONS: ThemeOption[] = [
   },
   {
     value: 'cobalt',
-    label: 'Cobalt Glass',
+    label: 'Cobalt',
     shortLabel: 'Cobalt',
     caption: 'Obsidian navy & Apple blue',
     surface: '#161c2e',
@@ -41,9 +41,9 @@ export const THEME_OPTIONS: ThemeOption[] = [
   },
   {
     value: 'teal',
-    label: 'Teal Glass',
+    label: 'Teal',
     shortLabel: 'Teal',
-    caption: 'Dark obsidian glass & bright teal',
+    caption: 'Dark obsidian & bright teal',
     surface: '#1b2224',
     accent: '#2dd4bf',
     themeColor: '#191d1f',

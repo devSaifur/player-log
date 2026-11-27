@@ -26,6 +26,12 @@ import {
   type PlatformCategory,
 } from './types';
 
+const ADD_PLATFORM_BTN_CLASS = glassButtonClass({
+  variant: 'dashed',
+  size: 'xs',
+  class: 'gap-1',
+});
+
 const CATEGORY_TABS: readonly SegmentedTabOption<PlatformCategory | 'All'>[] = [
   { value: 'All', label: 'All' },
   ...PLATFORM_CATEGORIES.map((cat) => ({ value: cat, label: cat })),
@@ -136,11 +142,7 @@ export function PlatformPicker(props: {
         >
           <GlassPopoverTrigger
             aria-label={props.ariaLabel ?? 'Add or edit available platforms'}
-            class={glassButtonClass({
-              variant: 'dashed',
-              size: 'xs',
-              class: 'gap-1',
-            })}
+            class={ADD_PLATFORM_BTN_CLASS}
           >
             <Plus strokeWidth={1.7} aria-hidden="true" class="size-3.5 shrink-0" />
             <span>

@@ -1,22 +1,22 @@
 import type { JSX } from '@solidjs/web';
+import { cn, type ClassValue } from 'cn';
 import { Show } from 'solid-js';
-import { cx } from './cx';
 
 export interface GlassSectionLabelProps {
   children: JSX.Element;
   icon?: JSX.Element;
   trailing?: JSX.Element;
   size?: 'xs' | 'sm';
-  class?: string;
+  class?: ClassValue;
 }
 
 export function GlassSectionLabel(props: GlassSectionLabelProps) {
   return (
-    <div class={cx('ui-section-label', props.class)}>
+    <div class={cn('flex items-center justify-between gap-2', props.class)}>
       <span
-        class={cx(
-          'ui-section-label-text',
-          props.size === 'xs' && 'ui-section-label-text--xs',
+        class={cn(
+          'inline-flex items-center gap-1.5 font-mono text-[11.5px] font-medium tracking-[0.08em] uppercase text-(--ink-muted)',
+          props.size === 'xs' && 'text-[10.5px] tracking-[0.1em]',
         )}
       >
         <Show when={props.icon}>{props.icon}</Show>

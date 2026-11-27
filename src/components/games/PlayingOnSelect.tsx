@@ -9,7 +9,9 @@ import {
   GlassPopoverContent,
   GlassPopoverTrigger,
   GlassSearchInput,
+  glassSelectTriggerClass,
   GlassStatusDot,
+  SELECT_CHEVRON_CLASS,
 } from '../ui';
 import {
   canonicalizePlayingOn,
@@ -89,13 +91,16 @@ export function PlayingOnSelect(props: {
       <GlassPopoverTrigger
         aria-label={props.ariaLabel ?? 'Playing on'}
         data-variant={props.variant ?? 'form'}
-        class={[
-          'ui-select-trigger text-left',
-          props.variant === 'inspector'
-            ? 'ui-select-trigger--inline -mx-1 h-8 w-[calc(100%+0.5rem)] px-1.5 text-[15px]'
-            : 'ui-select-trigger--form h-10 px-3 text-[15px]',
-          props.value ? 'text-[var(--ink-bone)]' : 'text-[var(--ink-muted)]',
-        ]}
+        class={glassSelectTriggerClass({
+          variant: props.variant === 'inspector' ? 'inline' : 'form',
+          size: props.variant === 'inspector' ? 'sm' : 'lg',
+          class: [
+            'text-left text-[15px]',
+            props.variant === 'inspector' &&
+              '-mx-1 w-[calc(100%+0.5rem)] justify-end gap-1.5 px-1.5 pr-0.5',
+            props.value ? 'text-(--ink-bone)' : 'text-(--ink-muted)',
+          ],
+        })}
       >
         <span class="inline-flex min-w-0 items-center gap-1.5 truncate">
           <Show when={props.value && !props.hideDot}>
@@ -111,7 +116,7 @@ export function PlayingOnSelect(props: {
         <ChevronDown
           strokeWidth={1.6}
           aria-hidden="true"
-          class="ui-select-chevron size-3.5"
+          class={SELECT_CHEVRON_CLASS}
         />
       </GlassPopoverTrigger>
 

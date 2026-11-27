@@ -1,6 +1,7 @@
 import Check from '@lucide/solid/icons/check';
 import Search from '@lucide/solid/icons/search';
 import X from '@lucide/solid/icons/x';
+import { cn, type ClassValue } from 'cn';
 import { createEffect, createMemo, createSignal, For, Show } from 'solid-js';
 import { optimizeRawgCoverUrl } from '../../lib/covers';
 import {
@@ -16,6 +17,48 @@ import {
   GlassSurface,
   glassSurfaceClass,
 } from '../ui';
+
+const RESULTS_LIST_CLASS = glassSurfaceClass(
+  'well',
+  'mt-2 max-h-56 space-y-0.5 overflow-y-auto overscroll-contain p-1.5',
+);
+
+function SearchResultThumb(props: {
+  coverPhoto?: string | null;
+  lazy?: boolean;
+  class?: ClassValue;
+}) {
+  const frameClass = () =>
+    cn(
+      'shrink-0 rounded-[10px] border border-[var(--border-hairline)]',
+      props.class,
+    );
+
+  return (
+    <Show
+      when={props.coverPhoto}
+      fallback={
+        <div
+          class={cn(
+            'flex items-center justify-center bg-white/5 font-mono text-[10px] text-[var(--ink-muted)]',
+            frameClass(),
+          )}
+        >
+          NO ART
+        </div>
+      }
+    >
+      {(photo) => (
+        <img
+          src={optimizeRawgCoverUrl(photo(), 200)}
+          alt=""
+          loading={props.lazy ? 'lazy' : undefined}
+          class={cn('object-cover', frameClass())}
+        />
+      )}
+    </Show>
+  );
+}
 
 function formatSearchError(err: unknown): string {
   if (err instanceof GameApiError) {
@@ -66,12 +109,14 @@ export function ApiGameSearch(props: {
     },
   );
 
+  const trimmedQuery = createMemo(() => query().trim());
+
   // Deduplicated search parameters so trailing whitespace or unrelated reactive
   // updates (e.g. background sync status ticks) don't re-fire identical API requests.
   const searchParams = createMemo(
     () => ({
       active: props.active,
-      q: query().trim(),
+      q: trimmedQuery(),
       online: props.isOnline !== false,
       hasSelection: props.selected !== null,
       client: apiClient(),
@@ -192,36 +237,21 @@ export function ApiGameSearch(props: {
               <ul
                 role="listbox"
                 aria-label="Game search results"
-                class={glassSurfaceClass(
-                  'well',
-                  'mt-2 max-h-56 space-y-0.5 overflow-y-auto overscroll-contain p-1.5',
-                )}
+                class={RESULTS_LIST_CLASS}
               >
                 <For each={suggestions()}>
                   {(item) => (
                     <li>
                       <button
                         type="button"
-                        class="app-search-results-item flex w-full cursor-pointer items-center gap-2.5 px-2 py-2 text-left"
+                        class="flex w-full cursor-pointer items-center gap-2.5 rounded-(--ui-radius-sm) px-2 py-2 text-left transition-colors duration-(--ui-duration-base) ease-(--ease-plate) hover:bg-(--ui-surface-hover) active:bg-(--ui-surface-active)"
                         onClick={() => pickGame(item)}
                       >
-                        <Show
-                          when={item.coverPhoto}
-                          fallback={
-                            <div class="flex h-10 w-14 shrink-0 items-center justify-center rounded-[10px] border border-[var(--border-hairline)] bg-white/5 font-mono text-[10px] text-[var(--ink-muted)]">
-                              NO ART
-                            </div>
-                          }
-                        >
-                          {(photo) => (
-                            <img
-                              src={optimizeRawgCoverUrl(photo(), 200)}
-                              alt=""
-                              loading="lazy"
-                              class="h-10 w-14 shrink-0 rounded-[10px] border border-[var(--border-hairline)] object-cover"
-                            />
-                          )}
-                        </Show>
+                        <SearchResultThumb
+                          coverPhoto={item.coverPhoto}
+                          lazy
+                          class="h-10 w-14"
+                        />
                         <div class="min-w-0 flex-1">
                           <div class="truncate text-sm font-medium text-[var(--ink-bone)]">
                             {item.name}
@@ -248,14 +278,14 @@ export function ApiGameSearch(props: {
                 hasSearched() &&
                 suggestions().length === 0 &&
                 !searchError() &&
-                query().trim().length >= 2
+                trimmedQuery().length >= 2
               }
             >
               <GlassSurface
                 variant="well"
                 class="mt-2 px-3.5 py-2.5 text-xs text-[var(--ink-secondary)]"
               >
-                No games found for “{query().trim()}”. Try a different title or
+                No games found for “{trimmedQuery()}”. Try a different title or
                 spelling.
               </GlassSurface>
             </Show>
@@ -274,8 +304,8 @@ export function ApiGameSearch(props: {
             <Show
               when={
                 props.isOnline !== false &&
-                query().trim().length > 0 &&
-                query().trim().length < 2
+                trimmedQuery().length > 0 &&
+                trimmedQuery().length < 2
               }
             >
               <p class="mt-1.5 text-xs text-[var(--ink-muted)]">
@@ -290,22 +320,10 @@ export function ApiGameSearch(props: {
             variant="success"
             class="flex items-center gap-3 p-2.5"
           >
-            <Show
-              when={picked().coverPhoto}
-              fallback={
-                <div class="flex h-12 w-16 shrink-0 items-center justify-center rounded-[10px] border border-[var(--border-hairline)] bg-white/5 font-mono text-[10px] text-[var(--ink-muted)]">
-                  NO ART
-                </div>
-              }
-            >
-              {(photo) => (
-                <img
-                  src={optimizeRawgCoverUrl(photo(), 200)}
-                  alt=""
-                  class="h-12 w-16 shrink-0 rounded-[10px] border border-[var(--border-hairline)] object-cover"
-                />
-              )}
-            </Show>
+            <SearchResultThumb
+              coverPhoto={picked().coverPhoto}
+              class="h-12 w-16"
+            />
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5">
                 <Check

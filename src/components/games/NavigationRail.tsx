@@ -1,6 +1,8 @@
 import LibraryBig from '@lucide/solid/icons/library-big';
 import Plus from '@lucide/solid/icons/plus';
 import Tag from '@lucide/solid/icons/tag';
+import type { JSX } from '@solidjs/web';
+import { cn } from 'cn';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { PlatformBrandIcon, PlayingOnBrandIcon } from '../brand-icons';
 import { StatusIcon } from '../icons';
@@ -14,8 +16,8 @@ import {
   GlassSurface,
   type SegmentedTabOption,
 } from '../ui';
-import { SyncStatusControl } from './SyncStatusControl';
 import type { RailFilter, RailHardwareTab } from './navigation-url';
+import { SyncStatusControl } from './SyncStatusControl';
 import {
   FIELD_LIMITS,
   formatCount,
@@ -34,6 +36,47 @@ const HARDWARE_TABS: readonly SegmentedTabOption<RailHardwareTab>[] = [
   { value: 'platforms', label: 'Platforms' },
   { value: 'playingOn', label: 'Playing On' },
 ];
+
+const RAIL_MEDALLION_ROW_CLASS =
+  'group flex w-full cursor-pointer items-center gap-[11px] rounded-(--ui-radius-pill) py-1.5 pr-2.5 pl-[7px] text-[15px] font-medium text-(--ink-secondary) transition-[background-color,color,transform] duration-[140ms] ease-(--ease-out) hover:bg-white/6 hover:text-white active:scale-[0.98] active:bg-white/9 data-[active=true]:bg-[linear-gradient(180deg,rgba(255,255,255,0.16)_0%,rgba(255,255,255,0.08)_100%)] data-[active=true]:font-semibold data-[active=true]:text-white data-[active=true]:shadow-[shadow:var(--lg-rim-lens)]';
+
+const RAIL_MEDALLION_CLASS =
+  'inline-flex size-[30px] shrink-0 items-center justify-center rounded-full bg-white/6 text-[var(--row-tint,var(--ink-secondary))] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-[background-color,color,box-shadow] duration-[140ms] ease-(--ease-out) group-data-[active=true]:bg-[var(--row-tint,var(--lg-accent-ink))] group-data-[active=true]:text-[#0d1017] group-data-[active=true]:shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_2px_10px_color-mix(in_srgb,var(--row-tint,var(--lg-accent-ink))_45%,transparent)]';
+
+const RAIL_HARDWARE_ROW_CLASS =
+  'group flex w-full cursor-pointer items-center gap-[11px] rounded-(--ui-radius-sm) px-[11px] py-2 text-[15px] font-medium text-(--ink-secondary) transition-[background-color,color,transform] duration-[140ms] ease-(--ease-out) hover:bg-(--ui-surface-subtle) hover:text-(--ink-bone) active:scale-[0.985] active:bg-white/9 data-[active=true]:bg-[linear-gradient(180deg,rgba(255,255,255,0.14)_0%,rgba(255,255,255,0.07)_100%)] data-[active=true]:font-semibold data-[active=true]:text-white data-[active=true]:shadow-[shadow:var(--lg-rim-subtle)]';
+
+function RailHardwareItem(props: {
+  label: string;
+  title?: string;
+  count: number;
+  active: boolean;
+  tint: string;
+  icon: JSX.Element;
+  onClick: () => void;
+}) {
+  return (
+    <li>
+      <button
+        type="button"
+        data-active={props.active ? 'true' : 'false'}
+        style={{ '--row-tint': props.tint }}
+        class={RAIL_HARDWARE_ROW_CLASS}
+        onClick={() => props.onClick()}
+      >
+        <span class="inline-flex size-5 shrink-0 items-center justify-center text-[var(--row-tint,var(--ink-muted))] opacity-88 transition-opacity duration-[140ms] ease-(--ease-out) group-data-[active=true]:opacity-100">
+          {props.icon}
+        </span>
+        <span class="flex-1 truncate text-left" title={props.title}>
+          {props.label}
+        </span>
+        <span class="tabular font-mono text-[13px] text-(--ink-muted)">
+          {formatCount(props.count)}
+        </span>
+      </button>
+    </li>
+  );
+}
 
 export function NavigationRail(props: {
   filter: RailFilter;
@@ -70,6 +113,11 @@ export function NavigationRail(props: {
     () => props.hardwareTab ?? localHardwareTab(),
   );
 
+  const selectFilter = (next: RailFilter) => {
+    props.onSelectFilter(next);
+    props.onAfterSelect?.();
+  };
+
   const commitShelf = () => {
     const clean = shelfDraft().trim();
     if (clean) {
@@ -80,28 +128,34 @@ export function NavigationRail(props: {
   };
 
   return (
-    <div class="app-rail-shell flex h-full flex-col py-4 text-[var(--ink-bone)]">
-      <div class="rail-header">
+    <div class="app-rail-shell flex h-full flex-col py-4 text-(--ink-bone)">
+      <div class="flex items-center justify-between gap-[9px] px-4 pb-3.5">
         <button
           type="button"
-          class="rail-brand"
-          onClick={() => {
-            props.onSelectFilter({ kind: 'all' });
-            props.onAfterSelect?.();
-          }}
+          class="inline-flex cursor-pointer items-center gap-[9px] text-left font-display text-[21px] leading-none font-semibold tracking-[-0.02em] text-(--ink-bone)"
+          onClick={() => selectFilter({ kind: 'all' })}
         >
-          <span class="rail-brand-badge" aria-hidden="true">
+          <span
+            class="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-white/9 text-(--lg-accent-ink) shadow-[shadow:var(--lg-rim-subtle)]"
+            aria-hidden="true"
+          >
             <LibraryBig strokeWidth={1.8} class="size-[18px] shrink-0" />
           </span>
           <span>PlayerLog</span>
         </button>
-        <GlassBadge variant="count" class="h-6 px-2.5 text-[13px] text-[var(--ink-muted)]">
+        <GlassBadge
+          variant="count"
+          class="h-6 px-2.5 text-[13px] text-(--ink-muted)"
+        >
           {formatCount(props.totalCount)}
         </GlassBadge>
       </div>
 
       {/* Scrollable navigation ledger */}
-      <nav class="rail-nav space-y-4" aria-label="Library navigation">
+      <nav
+        class="no-scrollbar flex-1 space-y-4 overflow-y-auto overscroll-contain px-[13px] pb-3.5"
+        aria-label="Library navigation"
+      >
         {/* Circular medallion status stack */}
         <ul class="space-y-1.5">
           <li>
@@ -109,63 +163,57 @@ export function NavigationRail(props: {
               type="button"
               data-active={props.filter.kind === 'all' ? 'true' : 'false'}
               style={{ '--row-tint': 'var(--lg-accent-ink)' }}
-              class="rail-medallion-row"
-              onClick={() => {
-                props.onSelectFilter({ kind: 'all' });
-                props.onAfterSelect?.();
-              }}
+              class={RAIL_MEDALLION_ROW_CLASS}
+              onClick={() => selectFilter({ kind: 'all' })}
             >
-              <span class="rail-medallion" aria-hidden="true">
+              <span class={RAIL_MEDALLION_CLASS} aria-hidden="true">
                 <StatusIcon status="all" class="size-4 shrink-0" />
               </span>
               <span class="flex-1 truncate text-left">All Games</span>
-              <span class="tabular pr-1.5 font-mono text-[13px] text-[var(--ink-muted)]">
+              <span class="tabular pr-1.5 font-mono text-[13px] text-(--ink-muted)">
                 {formatCount(props.totalCount)}
               </span>
             </button>
           </li>
 
           <For each={STATUS_ORDER}>
-            {(status) => (
-              <li>
-                <button
-                  type="button"
-                  data-active={
-                    props.filter.kind === 'status' &&
-                    props.filter.status === status
-                      ? 'true'
-                      : 'false'
-                  }
-                  style={{ '--row-tint': STATUS_META[status].color }}
-                  class="rail-medallion-row"
-                  onClick={() => {
-                    props.onSelectFilter({ kind: 'status', status });
-                    props.onAfterSelect?.();
-                  }}
-                >
-                  <span class="rail-medallion" aria-hidden="true">
-                    <StatusIcon status={status} class="size-4 shrink-0" />
-                  </span>
-                  <span class="flex-1 truncate text-left">
-                    {STATUS_META[status].label}
-                  </span>
-                  <span
-                    class={[
-                      'tabular pr-1.5 font-mono text-[13px] text-[var(--ink-muted)]',
-                      { 'rail-count-zero': props.statusCounts[status] === 0 },
-                    ]}
-                    style={{
-                      color:
-                        status === 'playing' && props.statusCounts[status] > 0
-                          ? 'var(--emit-playing)'
-                          : undefined,
-                    }}
+            {(status) => {
+              const count = () => props.statusCounts[status];
+              return (
+                <li>
+                  <button
+                    type="button"
+                    data-active={
+                      props.filter.kind === 'status' &&
+                      props.filter.status === status
+                        ? 'true'
+                        : 'false'
+                    }
+                    style={{ '--row-tint': STATUS_META[status].color }}
+                    class={RAIL_MEDALLION_ROW_CLASS}
+                    onClick={() => selectFilter({ kind: 'status', status })}
                   >
-                    {formatCount(props.statusCounts[status])}
-                  </span>
-                </button>
-              </li>
-            )}
+                    <span class={RAIL_MEDALLION_CLASS} aria-hidden="true">
+                      <StatusIcon status={status} class="size-4 shrink-0" />
+                    </span>
+                    <span class="flex-1 truncate text-left">
+                      {STATUS_META[status].label}
+                    </span>
+                    <span
+                      class={cn(
+                        'tabular pr-1.5 font-mono text-[13px] text-(--ink-muted)',
+                        count() === 0 && 'opacity-[0.38]',
+                        status === 'playing' &&
+                          count() > 0 &&
+                          'text-(--emit-playing)',
+                      )}
+                    >
+                      {formatCount(count())}
+                    </span>
+                  </button>
+                </li>
+              );
+            }}
           </For>
         </ul>
 
@@ -194,11 +242,9 @@ export function NavigationRail(props: {
                   <Show
                     when={props.playingOnSources.length > 0}
                     fallback={
-                      <p class="px-2 py-2.5 text-center text-[13px] leading-snug text-[var(--ink-muted)]">
+                      <p class="px-2 py-2.5 text-center text-[13px] leading-snug text-(--ink-muted)">
                         No sources assigned yet. Set{' '}
-                        <span class="text-[var(--ink-secondary)]">
-                          Playing On
-                        </span>{' '}
+                        <span class="text-(--ink-secondary)">Playing On</span>{' '}
                         in a game&apos;s details to filter here.
                       </p>
                     }
@@ -206,49 +252,32 @@ export function NavigationRail(props: {
                     <ul class="space-y-0.5">
                       <For each={props.playingOnSources}>
                         {(source) => (
-                          <li>
-                            <button
-                              type="button"
-                              data-active={
-                                props.filter.kind === 'playingOn' &&
-                                props.filter.playingOn === source
-                                  ? 'true'
-                                  : 'false'
-                              }
-                              style={{
-                                '--row-tint':
-                                  PLAYING_ON_CATEGORY_COLORS[
-                                    getPlayingOnCategory(source)
-                                  ],
-                              }}
-                              class="rail-hardware-row"
-                              onClick={() => {
-                                props.onSelectFilter({
-                                  kind: 'playingOn',
-                                  playingOn: source,
-                                });
-                                props.onAfterSelect?.();
-                              }}
-                            >
-                              <span class="rail-hardware-icon">
-                                <PlayingOnBrandIcon
-                                  source={source}
-                                  class="size-4 shrink-0"
-                                />
-                              </span>
-                              <span
-                                class="flex-1 truncate text-left"
-                                title={source}
-                              >
-                                {source}
-                              </span>
-                              <span class="tabular font-mono text-[13px] text-[var(--ink-muted)]">
-                                {formatCount(
-                                  props.playingOnCounts[source] ?? 0,
-                                )}
-                              </span>
-                            </button>
-                          </li>
+                          <RailHardwareItem
+                            label={source}
+                            title={source}
+                            count={props.playingOnCounts[source] ?? 0}
+                            active={
+                              props.filter.kind === 'playingOn' &&
+                              props.filter.playingOn === source
+                            }
+                            tint={
+                              PLAYING_ON_CATEGORY_COLORS[
+                                getPlayingOnCategory(source)
+                              ]
+                            }
+                            icon={
+                              <PlayingOnBrandIcon
+                                source={source}
+                                class="size-4 shrink-0"
+                              />
+                            }
+                            onClick={() =>
+                              selectFilter({
+                                kind: 'playingOn',
+                                playingOn: source,
+                              })
+                            }
+                          />
                         )}
                       </For>
                     </ul>
@@ -258,7 +287,7 @@ export function NavigationRail(props: {
                 <Show
                   when={props.platformCategories.length > 0}
                   fallback={
-                    <p class="px-2 py-2.5 text-center text-[13px] leading-snug text-[var(--ink-muted)]">
+                    <p class="px-2 py-2.5 text-center text-[13px] leading-snug text-(--ink-muted)">
                       No platforms listed yet.
                     </p>
                   }
@@ -266,43 +295,27 @@ export function NavigationRail(props: {
                   <ul class="space-y-0.5">
                     <For each={props.platformCategories}>
                       {(category) => (
-                        <li>
-                          <button
-                            type="button"
-                            data-active={
-                              props.filter.kind === 'platformCategory' &&
-                              props.filter.category === category
-                                ? 'true'
-                                : 'false'
-                            }
-                            style={{
-                              '--row-tint': PLATFORM_CATEGORY_COLORS[category],
-                            }}
-                            class="rail-hardware-row"
-                            onClick={() => {
-                              props.onSelectFilter({
-                                kind: 'platformCategory',
-                                category,
-                              });
-                              props.onAfterSelect?.();
-                            }}
-                          >
-                            <span class="rail-hardware-icon">
-                              <PlatformBrandIcon
-                                category={category}
-                                class="size-[18px] shrink-0"
-                              />
-                            </span>
-                            <span class="flex-1 truncate text-left">
-                              {category}
-                            </span>
-                            <span class="tabular font-mono text-[13px] text-[var(--ink-muted)]">
-                              {formatCount(
-                                props.platformCategoryCounts[category] ?? 0,
-                              )}
-                            </span>
-                          </button>
-                        </li>
+                        <RailHardwareItem
+                          label={category}
+                          count={props.platformCategoryCounts[category] ?? 0}
+                          active={
+                            props.filter.kind === 'platformCategory' &&
+                            props.filter.category === category
+                          }
+                          tint={PLATFORM_CATEGORY_COLORS[category]}
+                          icon={
+                            <PlatformBrandIcon
+                              category={category}
+                              class="size-[18px] shrink-0"
+                            />
+                          }
+                          onClick={() =>
+                            selectFilter({
+                              kind: 'platformCategory',
+                              category,
+                            })
+                          }
+                        />
                       )}
                     </For>
                   </ul>
@@ -318,56 +331,54 @@ export function NavigationRail(props: {
 
           <div class="flex flex-wrap gap-2">
             <For each={props.shelves}>
-              {(shelf, idx) => (
-                <GlassChip
-                  variant="tag"
-                  size="md"
-                  active={
-                    props.filter.kind === 'shelf' &&
-                    props.filter.shelf === shelf
-                  }
-                  tint={
-                    idx() % 2 === 0
-                      ? 'var(--emit-shelf-indigo)'
-                      : 'var(--emit-shelf-orange)'
-                  }
-                  removeAriaLabel={`Remove shelf ${shelf}`}
-                  onClick={() => {
-                    props.onSelectFilter({ kind: 'shelf', shelf });
-                    props.onAfterSelect?.();
-                  }}
-                  onRemove={() => {
-                    if (
+              {(shelf, idx) => {
+                const count = () => props.shelfCounts[shelf] ?? 0;
+                return (
+                  <GlassChip
+                    variant="tag"
+                    size="md"
+                    active={
                       props.filter.kind === 'shelf' &&
                       props.filter.shelf === shelf
-                    ) {
-                      props.onSelectFilter({ kind: 'all' });
                     }
-                    props.onRemoveShelf(shelf);
-                  }}
-                  class="px-[11px] py-1.5"
-                >
-                  <Tag
-                    strokeWidth={1.8}
-                    aria-hidden="true"
-                    class="size-3.5 shrink-0"
-                    style={{ color: 'var(--chip-tint)' }}
-                  />
-                  <span class="truncate" title={shelf}>
-                    {shelf}
-                  </span>
-                  <span
-                    class={[
-                      'tabular font-mono text-xs opacity-65',
-                      {
-                        'rail-count-zero': (props.shelfCounts[shelf] ?? 0) === 0,
-                      },
-                    ]}
+                    tint={
+                      idx() % 2 === 0
+                        ? 'var(--emit-shelf-indigo)'
+                        : 'var(--emit-shelf-orange)'
+                    }
+                    removeAriaLabel={`Remove shelf ${shelf}`}
+                    onClick={() => selectFilter({ kind: 'shelf', shelf })}
+                    onRemove={() => {
+                      if (
+                        props.filter.kind === 'shelf' &&
+                        props.filter.shelf === shelf
+                      ) {
+                        props.onSelectFilter({ kind: 'all' });
+                      }
+                      props.onRemoveShelf(shelf);
+                    }}
+                    class="px-[11px] py-1.5"
                   >
-                    {formatCount(props.shelfCounts[shelf] ?? 0)}
-                  </span>
-                </GlassChip>
-              )}
+                    <Tag
+                      strokeWidth={1.8}
+                      aria-hidden="true"
+                      class="size-3.5 shrink-0"
+                      style={{ color: 'var(--chip-tint)' }}
+                    />
+                    <span class="truncate" title={shelf}>
+                      {shelf}
+                    </span>
+                    <span
+                      class={cn(
+                        'tabular font-mono text-xs opacity-65',
+                        count() === 0 && 'opacity-[0.38]',
+                      )}
+                    >
+                      {formatCount(count())}
+                    </span>
+                  </GlassChip>
+                );
+              }}
             </For>
 
             <GlassButton

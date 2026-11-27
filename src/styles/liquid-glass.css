@@ -1,10 +1,9 @@
 @import './tokens.css';
-@import './ui-library.css';
 
 /* ==========================================================================
-   APPLE LIQUID GLASS (DARK) — APP-SPECIFIC LAYOUT & FEATURE SURFACES
-   Reusable component styles live in ui-library.css; theme tokens live in
-   tokens.css. This file styles workspace regions and domain-specific views.
+   APPLE LIQUID GLASS (DARK) — APP-SPECIFIC SURFACES & @ui-sdk SLOT STYLES
+   Reusable UI component styles live directly inside src/components/ui via
+   Tailwind v4 utilities + `cn` / `cnVariants`; design tokens live in tokens.css.
    ========================================================================== */
 
 body {
@@ -50,191 +49,6 @@ body {
   box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.09);
 }
 
-.rail-header {
-  padding: 0 16px 14px;
-}
-
-.rail-brand {
-  font-size: 21px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  text-transform: none;
-  color: var(--ink-bone);
-}
-
-.rail-brand-badge {
-  background: rgba(255, 255, 255, 0.09);
-  box-shadow: var(--lg-rim-subtle);
-  color: var(--lg-accent-ink);
-}
-
-.rail-nav {
-  padding: 0 13px 14px;
-}
-
-/* Medallion status capsules */
-.rail-medallion-row {
-  padding: 6px 10px 6px 7px;
-  border-radius: var(--ui-radius-pill);
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--ink-secondary);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .rail-medallion-row:hover {
-    background: rgba(255, 255, 255, 0.06);
-    color: #ffffff;
-  }
-}
-
-.rail-medallion-row:active {
-  transform: scale(0.98);
-  background: rgba(255, 255, 255, 0.09);
-}
-
-.rail-medallion-row[data-active='true'] {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.16) 0%,
-    rgba(255, 255, 255, 0.08) 100%
-  );
-  color: #ffffff;
-  font-weight: 600;
-  box-shadow: var(--lg-rim-lens);
-}
-
-.rail-medallion {
-  background: rgba(255, 255, 255, 0.06);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  color: var(--row-tint, var(--ink-secondary));
-}
-
-.rail-medallion-row[data-active='true'] .rail-medallion {
-  background: var(--row-tint, var(--lg-accent-ink));
-  color: #0d1017;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.4),
-    0 2px 10px color-mix(in srgb, var(--row-tint, var(--lg-accent-ink)) 45%, transparent);
-}
-
-.rail-hardware-row {
-  padding: 8px 11px;
-  border-radius: var(--ui-radius-sm);
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--ink-secondary);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .rail-hardware-row:hover {
-    background: var(--ui-surface-subtle);
-    color: var(--ink-bone);
-  }
-}
-
-.rail-hardware-row:active {
-  transform: scale(0.985);
-  background: rgba(255, 255, 255, 0.09);
-}
-
-.rail-hardware-row[data-active='true'] {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.14) 0%,
-    rgba(255, 255, 255, 0.07) 100%
-  );
-  color: #ffffff;
-  font-weight: 600;
-  box-shadow: var(--lg-rim-subtle);
-}
-
-.app-rail-footer {
-  margin: 12px 14px 0;
-  padding: 12px 2px 0;
-  border-top-color: var(--ui-divider);
-  font-family: var(--font-sans);
-  font-size: 13.5px;
-}
-
-/* Sync status indicator dot */
-.app-sync-dot {
-  background: var(--emit-completed);
-  box-shadow: 0 0 8px var(--emit-completed-border);
-}
-
-.app-sync-dot[data-sync-phase='checking-connection'],
-.app-sync-dot[data-sync-phase='connecting'] {
-  background: var(--emit-backlog);
-  box-shadow: 0 0 8px var(--emit-backlog-border);
-}
-
-.app-sync-dot[data-sync-phase='syncing'],
-.app-sync-dot[data-sync-phase='conflict'] {
-  background: var(--emit-playing);
-  box-shadow: 0 0 8px var(--emit-playing-border);
-}
-
-.app-sync-dot[data-sync-phase='error'] {
-  background: var(--emit-dropped);
-  box-shadow: 0 0 8px var(--emit-dropped-border);
-}
-
-.app-sync-dot[data-sync-phase='offline'] {
-  background: var(--ink-muted);
-  box-shadow: none;
-}
-
-.app-sync-conflict-link {
-  transition: opacity var(--ui-duration-base) var(--ease-plate);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .app-sync-conflict-link:hover {
-    opacity: 0.85;
-  }
-}
-
-/* Sync conflict choice cards */
-.app-conflict-card-head {
-  border-color: rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.03);
-}
-
-.app-conflict-choice {
-  border-radius: var(--ui-radius-md);
-  border: 1px solid var(--border-hairline);
-  background: var(--lg-capsule-bg);
-  box-shadow: var(--lg-rim-subtle);
-  transition:
-    transform var(--ui-duration-fast) var(--ease-plate),
-    background-color var(--ui-duration-base) var(--ease-plate),
-    border-color var(--ui-duration-base) var(--ease-plate);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .app-conflict-choice:hover {
-    border-color: var(--border-strong);
-    background: var(--lg-control-bg);
-  }
-}
-
-.app-conflict-choice:active {
-  transform: scale(0.985);
-}
-
-.app-conflict-choice[data-selected='local'] {
-  border-color: var(--lg-accent-border);
-  background: var(--lg-accent-chip);
-  box-shadow: var(--lg-rim);
-}
-
-.app-conflict-choice[data-selected='remote'] {
-  border-color: var(--emit-backlog-border);
-  background: var(--emit-backlog-tint);
-  box-shadow: var(--lg-rim);
-}
-
 .workspace-resize-handle {
   background: rgba(255, 255, 255, 0.08);
 }
@@ -260,42 +74,7 @@ body {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
-/* Currently Playing band & 22px glass cards */
-.app-active-band {
-  background: rgba(255, 255, 255, 0.018);
-  border-bottom: 1px solid var(--ui-divider);
-}
-
-#currently-playing-heading,
-.app-view-heading {
-  font-size: 22px;
-  line-height: 1.2;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  text-transform: none;
-}
-
-/* Smooth Dark Glass fallback gradients */
-.active-cover-fallback,
-.inspector-cover-fallback {
-  background: var(--lg-fb-0);
-}
-.active-cover-fallback[data-tone='1'],
-.inspector-cover-fallback[data-tone='1'] {
-  background: var(--lg-fb-1);
-}
-.active-cover-fallback[data-tone='2'],
-.inspector-cover-fallback[data-tone='2'] {
-  background: var(--lg-fb-2);
-}
-.active-cover-fallback[data-tone='3'],
-.inspector-cover-fallback[data-tone='3'] {
-  background: var(--lg-fb-3);
-}
-.active-cover-monogram {
-  color: rgba(245, 247, 252, 0.11);
-}
-
+/* Currently Playing 22px glass cards */
 .active-tray-card {
   border-radius: var(--ui-radius-2xl);
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -359,72 +138,6 @@ body {
   transform: translateY(-50%) scale(0.94);
 }
 
-/* Mobile status strip & toolbar */
-.app-mobile-tabs {
-  background: var(--lg-topbar-bg);
-  border-bottom: 1px solid var(--ui-divider);
-  gap: 6px;
-  overscroll-behavior-x: contain;
-}
-
-.app-toolbar {
-  background: transparent;
-  border-bottom: 1px solid var(--ui-divider);
-}
-
-.app-platform-capsule {
-  flex: 0 1 auto;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  border-radius: var(--ui-radius-pill);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: var(--lg-capsule-bg);
-  box-shadow:
-    inset 0 1px 2px rgba(0, 0, 0, 0.32),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.1);
-  padding: 3px;
-  gap: 2px;
-}
-
-.app-platform-capsule::-webkit-scrollbar {
-  display: none;
-}
-
-.app-platform-capsule .ui-chip--filter {
-  min-height: 28px;
-  height: auto;
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
-  color: var(--ink-secondary);
-  padding: 4px 10px;
-  font-size: 13px;
-}
-
-@media (min-width: 640px) {
-  .app-platform-capsule .ui-chip--filter {
-    padding-inline: 12px;
-    font-size: 13.5px;
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .app-platform-capsule .ui-chip--filter:hover:not([data-active='true']):not([data-pressed]) {
-    background: rgba(255, 255, 255, 0.07);
-    border-color: transparent;
-    color: #ffffff;
-  }
-}
-
-.app-platform-capsule .ui-chip--filter[data-active='true'],
-.app-platform-capsule .ui-chip--filter[data-pressed] {
-  background: var(--lg-pill-active-bg);
-  border-color: var(--lg-pill-active-border);
-  color: var(--lg-pill-active-ink);
-  box-shadow: var(--lg-pill-active-shadow);
-}
-
 /* Library table */
 .app-table-head {
   background: var(--lg-table-head-bg);
@@ -438,44 +151,6 @@ body {
    border, so the color must apply to every row, including the first. */
 .app-table-list > * {
   border-color: var(--ui-divider-soft);
-}
-
-.app-table-row {
-  background: transparent;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .app-table-row:hover {
-    background: rgba(255, 255, 255, 0.045);
-  }
-}
-
-.app-table-row:active {
-  background: var(--ui-surface-hover);
-}
-
-.app-table-row[data-selected='true'] {
-  background: linear-gradient(
-    90deg,
-    var(--lg-accent-row) 0%,
-    rgba(255, 255, 255, 0.06) 100%
-  );
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-}
-
-.app-status-trigger[data-status='playing'][data-size='row'] {
-  border-color: var(--emit-playing-border);
-  background: var(--emit-playing-tint);
-  color: var(--emit-playing);
-}
-
-.app-table-load-more {
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.015);
-}
-
-.app-empty-footer {
-  border-top: 1px solid var(--ui-divider);
 }
 
 /* Right Inspector Pane */
@@ -494,13 +169,6 @@ body {
 
 .app-inspector-hero > span:first-child {
   display: none;
-}
-
-.app-inspector-hero h2 {
-  font-size: 26px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  text-transform: none;
 }
 
 /* Inspector 5-way Segmented Capsule */
@@ -539,46 +207,6 @@ body {
   box-shadow: var(--lg-rim-lens);
 }
 
-/* Inspector right-aligned controls inside property rows */
-.inspector-property-row .ui-select-trigger--inline {
-  justify-content: flex-end;
-  gap: 6px;
-  padding-right: 2px;
-}
-
-.inspector-property-row .ui-date-picker {
-  justify-content: flex-end;
-  gap: 6px;
-}
-
-.inspector-property-row .ui-date-input {
-  text-align: right;
-}
-
-.inspector-notes-journal {
-  display: flex;
-  flex-direction: column;
-  border-radius: var(--ui-radius-xl);
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  background: var(--lg-capsule-bg);
-  box-shadow: var(--lg-rim-subtle);
-  overflow: hidden;
-  transition:
-    border-color var(--ui-duration-base) var(--ease-plate),
-    box-shadow var(--ui-duration-base) var(--ease-plate);
-}
-
-.inspector-notes-journal:focus-within {
-  border-color: var(--lg-accent-border);
-  box-shadow:
-    var(--lg-rim-subtle),
-    0 0 0 3px var(--lg-accent-ring);
-}
-
-.inspector-footer {
-  border-top-color: var(--ui-divider);
-}
-
 /* Floating glass @ui-sdk/solid slot surfaces */
 [data-slot='select-content'],
 [data-slot='popover-content'],
@@ -606,44 +234,7 @@ body {
     0 28px 68px rgba(0, 0, 0, 0.62);
 }
 
-[data-slot='select-item'] {
-  border-radius: 12px;
-}
-
-[data-slot='select-item'][data-highlighted] {
-  background: rgba(255, 255, 255, 0.11);
-}
-
-[data-slot='select-item']:active {
-  background: rgba(255, 255, 255, 0.15);
-}
-
-[data-slot='select-item-indicator'] {
-  color: var(--lg-accent-ink);
-}
-
 [data-slot='toast'] {
   border-top: 1px solid rgba(255, 255, 255, 0.22);
   padding: 12px 16px;
-}
-
-.app-theme-swatch {
-  border-radius: var(--ui-radius-xs);
-  border-color: rgba(255, 255, 255, 0.24);
-}
-
-/* API game search result list rows */
-.app-search-results-item {
-  border-radius: var(--ui-radius-sm);
-  transition: background-color var(--ui-duration-base) var(--ease-plate);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .app-search-results-item:hover {
-    background: var(--ui-surface-hover);
-  }
-}
-
-.app-search-results-item:active {
-  background: var(--ui-surface-active);
 }

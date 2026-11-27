@@ -1,3 +1,4 @@
+import { cn } from 'cn';
 import { For } from 'solid-js';
 import {
   GlassSelect,
@@ -21,9 +22,11 @@ export function StatusSelect(props: {
   ariaLabel?: string;
   size?: 'row' | 'form';
 }) {
+  const isForm = () => props.size === 'form';
+
   return (
     <div
-      class={['relative inline-flex', props.size === 'form' && 'w-full']}
+      class={cn('relative inline-flex', isForm() && 'w-full')}
       onClick={(e) => e.stopPropagation()}
       onKeyDown={(e) => e.stopPropagation()}
     >
@@ -37,17 +40,18 @@ export function StatusSelect(props: {
         }}
       >
         <GlassSelectTrigger
-          variant={props.size === 'form' ? 'form' : 'control'}
-          size={props.size === 'form' ? 'lg' : 'sm'}
+          variant={isForm() ? 'form' : 'control'}
+          size={isForm() ? 'lg' : 'sm'}
           aria-label={props.ariaLabel ?? 'Change game status'}
           data-status={props.value}
           data-size={props.size ?? 'row'}
           chevronClass="size-4"
-          class={
-            props.size === 'form'
-              ? 'app-status-trigger w-full'
-              : 'app-status-trigger min-w-[122px] text-sm'
-          }
+          class={cn(
+            isForm() ? 'w-full' : 'min-w-[122px] text-sm',
+            !isForm() &&
+              props.value === 'playing' &&
+              'border-(--emit-playing-border) bg-(--emit-playing-tint) text-(--emit-playing)',
+          )}
         >
           <span class="inline-flex items-center gap-1.5 truncate">
             <GlassSelectValue />

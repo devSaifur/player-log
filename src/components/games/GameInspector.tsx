@@ -54,18 +54,23 @@ import { CompletedDatePicker } from './CompletedDatePicker';
 import type { InspectorTab } from './navigation-url';
 import { PlatformPicker } from './PlatformPicker';
 import { PlayingOnSelect } from './PlayingOnSelect';
-import { SpectralMark } from './SpectralMark';
+import { CoverFallback, SodiumDoubledCap, SpectralMark } from './SpectralMark';
 import {
   FIELD_LIMITS,
   formatCount,
   getPlayingOnCategory,
-  getTitleMonogram,
   PLAYING_ON_CATEGORY_COLORS,
   STATUS_META,
   STATUS_ORDER,
   type Game,
   type GameStatus,
 } from './types';
+
+const DELETE_TRIGGER_CLASS = glassButtonClass({
+  variant: 'danger',
+  size: 'md',
+  fullWidth: true,
+});
 
 export function GameInspector(props: {
   game: Game;
@@ -119,6 +124,8 @@ export function GameInspector(props: {
       setLocalTab(next);
     }
   };
+
+  const statusMeta = createMemo(() => STATUS_META[props.game.status]);
 
   const noteWordCount = createMemo(() => {
     const trimmed = props.game.notes.trim();
@@ -209,36 +216,31 @@ export function GameInspector(props: {
       {/* Full-bleed cover hero with overlaid title & status */}
       <div class="app-inspector-hero relative shrink-0">
         {/* Status spectral top rule */}
-        <span
-          aria-hidden="true"
-          class="block w-full"
-          style={
-            props.game.status === 'playing'
-              ? {
-                  height: '4px',
-                  background:
-                    'linear-gradient(to bottom, var(--emit-playing) 0 1.25px, transparent 1.25px 2.75px, var(--emit-playing) 2.75px 4px)',
-                }
-              : {
-                  height: '2px',
-                  'background-color': STATUS_META[props.game.status].color,
-                }
+        <Show
+          when={props.game.status === 'playing'}
+          fallback={
+            <span
+              aria-hidden="true"
+              class="block w-full"
+              style={{
+                height: '2px',
+                'background-color': statusMeta().color,
+              }}
+            />
           }
-        />
+        >
+          <SodiumDoubledCap />
+        </Show>
 
         <div class="relative h-52 w-full overflow-hidden">
           <Show
             when={resolvedCoverSrc() && !coverBroken()}
             fallback={
-              <div
-                aria-hidden="true"
-                class="inspector-cover-fallback absolute inset-0 flex items-center justify-end px-6 pb-10"
-                data-tone={String((props.game.title.charCodeAt(0) || 0) % 4)}
-              >
-                <span class="active-cover-monogram font-display text-[84px] leading-none font-bold tracking-[0.04em] uppercase select-none">
-                  {getTitleMonogram(props.game.title)}
-                </span>
-              </div>
+              <CoverFallback
+                title={props.game.title}
+                class="px-6 pb-10"
+                monogramClass="text-[84px] leading-none"
+              />
             }
           >
             <img
@@ -295,8 +297,8 @@ export function GameInspector(props: {
 
             <div class="mt-1.5 flex items-center gap-2 font-mono text-[13px] text-[var(--ink-secondary)]">
               <SpectralMark status={props.game.status} compact />
-              <span style={{ color: STATUS_META[props.game.status].color }}>
-                {STATUS_META[props.game.status].label}
+              <span style={{ color: statusMeta().color }}>
+                {statusMeta().label}
               </span>
               <Show when={props.game.playingOn}>
                 <span class="opacity-50" aria-hidden="true">
@@ -446,7 +448,7 @@ export function GameInspector(props: {
             }}
             class="status-segment-control"
             style={{
-              '--seg-accent': STATUS_META[props.game.status].color,
+              '--seg-accent': statusMeta().color,
             }}
           >
             <SegmentedControlIndicator />
@@ -484,7 +486,7 @@ export function GameInspector(props: {
           when={activeTab() === 'details'}
           fallback={
             /* Dedicated full-height Play Notes journal canvas */
-            <div class="inspector-notes-journal">
+            <div class="flex flex-col overflow-hidden rounded-(--ui-radius-xl) border border-white/11 bg-(--lg-capsule-bg) shadow-[shadow:var(--lg-rim-subtle)] transition-[border-color,box-shadow] duration-(--ui-duration-base) ease-(--ease-plate) focus-within:border-(--lg-accent-border) focus-within:shadow-[shadow:var(--lg-rim-subtle),0_0_0_3px_var(--lg-accent-ring)]">
               <div class="border-b border-white/[0.06] px-4 py-2.5">
                 <GlassSectionLabel
                   icon={
@@ -780,13 +782,7 @@ export function GameInspector(props: {
       {/* Footer */}
       <div class="inspector-footer">
         <GlassAlertDialog>
-          <GlassAlertDialogTrigger
-            class={glassButtonClass({
-              variant: 'danger',
-              size: 'md',
-              fullWidth: true,
-            })}
-          >
+          <GlassAlertDialogTrigger class={DELETE_TRIGGER_CLASS}>
             <Trash strokeWidth={1.6} aria-hidden="true" class="size-4 shrink-0" />
             <span>Delete Game</span>
           </GlassAlertDialogTrigger>

@@ -13,11 +13,14 @@ import Gamepad2 from '@lucide/solid/icons/gamepad-2';
 import HardDrive from '@lucide/solid/icons/hard-drive';
 import Monitor from '@lucide/solid/icons/monitor';
 import Smartphone from '@lucide/solid/icons/smartphone';
-import { For, Match, Show, Switch } from 'solid-js';
+import { Dynamic } from '@solidjs/web';
+import { cn, type ClassValue } from 'cn';
+import { createMemo, For, Match, Show, Switch } from 'solid-js';
 import {
   getPlatformCategory,
   getPlayingOnCategory,
   type PlatformCategory,
+  type PlayingOnCategory,
 } from './games/types';
 
 interface BrandVector {
@@ -175,9 +178,28 @@ const THESVG_BRANDS = {
 
 export type TheSvgBrand = keyof typeof THESVG_BRANDS;
 
+const PLATFORM_CATEGORY_BRAND: Partial<
+  Record<PlatformCategory | 'Other', TheSvgBrand>
+> = {
+  PlayStation: 'playstation',
+  Xbox: 'xbox',
+  Nintendo: 'nintendo-switch',
+  PC: 'windows',
+  Classic: 'atari',
+};
+
+const PLAYING_ON_CATEGORY_ICONS: Partial<
+  Record<PlayingOnCategory | 'Other', typeof HardDrive>
+> = {
+  'PC Storefronts': Monitor,
+  'Consoles & Handhelds': Gamepad2,
+  'Emulation & Cloud': Cpu,
+  Mobile: Smartphone,
+};
+
 export function TheSvgBrandIcon(props: {
   name: TheSvgBrand;
-  class?: string;
+  class?: ClassValue;
 }) {
   const icon = (): BrandVector => THESVG_BRANDS[props.name];
   return (
@@ -185,15 +207,11 @@ export function TheSvgBrandIcon(props: {
       viewBox={icon().viewBox}
       fill="currentColor"
       aria-hidden="true"
-      class={props.class ?? 'size-4 shrink-0'}
+      class={cn('size-4 shrink-0', props.class)}
     >
       <For each={icon().paths}>
         {(p) => (
-          <path
-            d={p.d}
-            fill-rule={p.fillRule}
-            clip-rule={p.fillRule}
-          />
+          <path d={p.d} fill-rule={p.fillRule} clip-rule={p.fillRule} />
         )}
       </For>
     </svg>
@@ -202,36 +220,27 @@ export function TheSvgBrandIcon(props: {
 
 export function PlatformBrandIcon(props: {
   category: PlatformCategory | 'Other';
-  class?: string;
+  class?: ClassValue;
 }) {
-  const cls = () => props.class ?? 'size-4 shrink-0';
+  const cls = createMemo(() => cn('size-4 shrink-0', props.class));
+  const brand = createMemo(() => PLATFORM_CATEGORY_BRAND[props.category]);
   return (
     <Switch
       fallback={<Disc strokeWidth={1.7} aria-hidden="true" class={cls()} />}
     >
-      <Match when={props.category === 'PlayStation'}>
-        <TheSvgBrandIcon name="playstation" class={cls()} />
-      </Match>
-      <Match when={props.category === 'Xbox'}>
-        <TheSvgBrandIcon name="xbox" class={cls()} />
-      </Match>
-      <Match when={props.category === 'Nintendo'}>
-        <TheSvgBrandIcon name="nintendo-switch" class={cls()} />
-      </Match>
-      <Match when={props.category === 'PC'}>
-        <TheSvgBrandIcon name="windows" class={cls()} />
+      <Match when={brand()}>
+        {(name) => <TheSvgBrandIcon name={name()} class={cls()} />}
       </Match>
       <Match when={props.category === 'Mobile'}>
         <Smartphone strokeWidth={1.75} aria-hidden="true" class={cls()} />
-      </Match>
-      <Match when={props.category === 'Classic'}>
-        <TheSvgBrandIcon name="atari" class={cls()} />
       </Match>
     </Switch>
   );
 }
 
-function resolvePlatformItemBrand(platform: string): TheSvgBrand | 'linux' | null {
+function resolvePlatformItemBrand(
+  platform: string,
+): TheSvgBrand | 'linux' | null {
   const key = platform.trim().toLowerCase();
   if (
     key === 'macos' ||
@@ -254,13 +263,12 @@ function resolvePlatformItemBrand(platform: string): TheSvgBrand | 'linux' | nul
  */
 export function PlatformItemBrandIcon(props: {
   platform: string;
-  class?: string;
+  class?: ClassValue;
 }) {
-  const resolved = () => resolvePlatformItemBrand(props.platform);
-  const cls = () => props.class ?? 'size-3.5 shrink-0';
+  const resolved = createMemo(() => resolvePlatformItemBrand(props.platform));
+  const cls = createMemo(() => cn('size-3.5 shrink-0', props.class));
   return (
-    <Show
-      when={resolved()}
+    <Switch
       fallback={
         <PlatformBrandIcon
           category={getPlatformCategory(props.platform)}
@@ -268,17 +276,15 @@ export function PlatformItemBrandIcon(props: {
         />
       }
     >
-      {(match) => (
-        <Show
-          when={match() !== 'linux'}
-          fallback={
-            <Monitor strokeWidth={1.7} aria-hidden="true" class={cls()} />
-          }
-        >
+      <Match when={resolved() === 'linux'}>
+        <Monitor strokeWidth={1.7} aria-hidden="true" class={cls()} />
+      </Match>
+      <Match when={resolved()}>
+        {(match) => (
           <TheSvgBrandIcon name={match() as TheSvgBrand} class={cls()} />
-        </Show>
-      )}
-    </Show>
+        )}
+      </Match>
+    </Switch>
   );
 }
 
@@ -326,33 +332,25 @@ function resolvePlayingOnBrand(source: string): TheSvgBrand | null {
 
 export function PlayingOnBrandIcon(props: {
   source: string;
-  class?: string;
+  class?: ClassValue;
 }) {
-  const cls = () => props.class ?? 'size-3.5 shrink-0';
-  const brand = () => resolvePlayingOnBrand(props.source);
-  const category = () => getPlayingOnCategory(props.source);
+  const cls = createMemo(() => cn('size-3.5 shrink-0', props.class));
+  const brand = createMemo(() => resolvePlayingOnBrand(props.source));
+  const fallbackIcon = createMemo(
+    () =>
+      PLAYING_ON_CATEGORY_ICONS[getPlayingOnCategory(props.source)] ??
+      HardDrive,
+  );
   return (
     <Show
       when={brand()}
       fallback={
-        <Switch
-          fallback={
-            <HardDrive strokeWidth={1.7} aria-hidden="true" class={cls()} />
-          }
-        >
-          <Match when={category() === 'PC Storefronts'}>
-            <Monitor strokeWidth={1.7} aria-hidden="true" class={cls()} />
-          </Match>
-          <Match when={category() === 'Consoles & Handhelds'}>
-            <Gamepad2 strokeWidth={1.7} aria-hidden="true" class={cls()} />
-          </Match>
-          <Match when={category() === 'Emulation & Cloud'}>
-            <Cpu strokeWidth={1.7} aria-hidden="true" class={cls()} />
-          </Match>
-          <Match when={category() === 'Mobile'}>
-            <Smartphone strokeWidth={1.7} aria-hidden="true" class={cls()} />
-          </Match>
-        </Switch>
+        <Dynamic
+          component={fallbackIcon()}
+          strokeWidth={1.7}
+          aria-hidden="true"
+          class={cls()}
+        />
       }
     >
       {(name) => <TheSvgBrandIcon name={name()} class={cls()} />}

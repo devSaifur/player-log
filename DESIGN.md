@@ -12,12 +12,11 @@ Styles and components are split into three clean layers so every surface, button
      - **Volt Glass** (`data-theme="volt"`, default): smoked graphite canvas (`#101012`), electric lime accent (`#d6f52e`), crisp pearl active pills.
      - **Cobalt Glass** (`data-theme="cobalt"`): obsidian navy canvas (`#121623`), Apple blue accent (`#1668e0`), warm gold playing accent (`#ffd60a`).
      - **Teal Glass** (`data-theme="teal"`): dark obsidian canvas (`#0f1213`), bright teal accent (`#2dd4bf`), crisp pearl active pills.
-2. **Component Library Styles — [src/styles/ui-library.css](src/styles/ui-library.css)**
-   - Every `.ui-*` component rule lives inside `@layer components`, so Tailwind utilities passed via `class="..."` cleanly override layout, sizing, or spacing without fighting CSS specificity.
-3. **Reusable Solid 2.0 Components — [src/components/ui/index.ts](src/components/ui/index.ts)**
+2. **Reusable Solid 2.0 Components — [src/components/ui/index.ts](src/components/ui/index.ts)**
    - Built on `@ui-sdk/solid` accessible primitives and strictly themed via CSS custom properties (no hardcoded palette hex values in feature JSX).
-4. **App Layout & Domain Surfaces — [src/styles/liquid-glass.css](src/styles/liquid-glass.css) & [src/App.css](src/App.css)**
-   - Workspace shell, navigation rail, cover tray, responsive container-query table, and inspector hero layout.
+   - Self-contained styling powered by Tailwind v4 utilities, [`cn`](https://github.com/shadcn-ui/cn), and `cnVariants` ([src/components/ui/variants.ts](src/components/ui/variants.ts)) so caller `class` overrides merge and deduplicate conflicting utilities directly at call time.
+3. **App Layout & Slot Surfaces — [src/styles/liquid-glass.css](src/styles/liquid-glass.css) & [src/App.css](src/App.css)**
+   - Workspace shell, cover tray, responsive container-query table, `@starting-style` transitions, safe-area insets, and `@ui-sdk/solid` `[data-slot="..."]` overlay glass surfaces.
 
 ## Component Catalog (`src/components/ui`)
 
@@ -39,7 +38,7 @@ Styles and components are split into three clean layers so every surface, button
 
 ## Customizing or Adding a Theme
 
-- **Per-instance overrides:** Pass Tailwind classes via `class="..."` to any component (all `.ui-*` styles are in `@layer components`).
+- **Per-instance overrides:** Pass Tailwind classes (or any `ClassValue`) via `class="..."` to any component — `cn` cleanly resolves and deduplicates conflicting utilities.
 - **Live runtime token customization:** Call `setThemeOverrides({ '--lg-accent-ink': '...', '--ui-radius-2xl': '...' })` (and `clearThemeOverrides()` to reset) exported from `src/components/ui`.
 - **Adding a full theme palette:**
   1. Add an `html[data-theme='my-theme']` token block to [src/styles/tokens.css](src/styles/tokens.css).

@@ -10,6 +10,7 @@ import {
 } from '@ui-sdk/solid/resizable';
 import { useShortcut, useShortcutHint } from '@ui-sdk/solid/shortcuts';
 import { Toggle, ToggleGroup } from '@ui-sdk/solid/toggle';
+import { cn } from 'cn';
 import {
   createEffect,
   createMemo,
@@ -58,7 +59,7 @@ import { GamesContext } from './games-store';
 import { NavigationRail } from './NavigationRail';
 import { useLibraryNavigationState } from './navigation-url';
 import { QuickAddPopover } from './QuickAddPopover';
-import { SodiumDoubledCap, SpectralMark } from './SpectralMark';
+import { CoverFallback, SodiumDoubledCap, SpectralMark } from './SpectralMark';
 import { StatusSelect } from './StatusSelect';
 import { ThemeSwitcher } from './ThemeSwitcher';
 import { useMobileNavSwipe } from './use-mobile-nav-swipe';
@@ -70,7 +71,6 @@ import {
   formatShortDate,
   getPlatformCategory,
   getPlayingOnCategory,
-  getTitleMonogram,
   PLATFORM_CATEGORIES,
   PLATFORM_CATEGORY_COLORS,
   PLAYING_ON_CATEGORY_COLORS,
@@ -89,6 +89,21 @@ const DENSITY_OPTIONS: readonly SegmentedTabOption<Density>[] = [
   { value: 'compact', label: 'Compact' },
   { value: 'comfortable', label: 'Roomy' },
 ];
+
+const PLATFORM_CHIP_CLASS = glassChipClass({
+  variant: 'capsule',
+  class: 'shrink-0',
+});
+
+function scrollActiveTray(triggerEl: HTMLElement, direction: -1 | 1) {
+  const el = triggerEl
+    .closest('.active-tray-wrap')
+    ?.querySelector<HTMLElement>('[data-scroller]');
+  el?.scrollBy({
+    left: direction * Math.max(280, el.clientWidth * 0.68),
+    behavior: 'smooth',
+  });
+}
 
 function ActiveCoverMedia(props: {
   gameId: string;
@@ -114,14 +129,10 @@ function ActiveCoverMedia(props: {
       <Show
         when={!broken() ? src() : ''}
         fallback={
-          <div
-            class="active-cover-fallback"
-            data-tone={String((props.title.charCodeAt(0) || 0) % 4)}
-          >
-            <span class="active-cover-monogram">
-              {getTitleMonogram(props.title)}
-            </span>
-          </div>
+          <CoverFallback
+            title={props.title}
+            class="px-4 pt-3 pb-10 transition-[filter] duration-200 ease-(--ease-plate)"
+          />
         }
       >
         {(url) => (
@@ -392,6 +403,19 @@ export default function LibraryWorkspace(props: {
   );
   const overflowPlatformItems = createMemo(() =>
     overflowPlatforms().map((p) => ({ value: p, label: p })),
+  );
+  const isOverflowPlatformActive = createMemo(() =>
+    overflowPlatforms().includes(platformFilter()),
+  );
+  const activeStatusFilter = createMemo<GameStatus | null>(() => {
+    const rf = railFilter();
+    return rf.kind === 'status' ? rf.status : null;
+  });
+  const tableRowClass = createMemo(() =>
+    cn(
+      'app-table-row app-table-grid group cursor-pointer items-center bg-transparent px-3.5 transition-colors hover:bg-white/[0.045] active:bg-(--ui-surface-hover) data-[selected=true]:bg-[linear-gradient(90deg,var(--lg-accent-row)_0%,rgba(255,255,255,0.06)_100%)] data-[selected=true]:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] md:px-5',
+      density() === 'compact' ? 'py-2.5' : 'py-3.5',
+    ),
   );
 
   const playingGames = createMemo(() =>
@@ -832,7 +856,7 @@ export default function LibraryWorkspace(props: {
                         </div>
                       </form>
 
-                      <div class="app-empty-footer mt-6 flex flex-wrap items-center justify-between gap-3 pt-4 text-sm text-[var(--ink-muted)]">
+                      <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-(--ui-divider) pt-4 text-sm text-(--ink-muted)">
                         <span>
                           Keyboard shortcuts: <GlassKbd>N</GlassKbd> to add ·{' '}
                           <GlassKbd>/</GlassKbd> to search
@@ -859,7 +883,7 @@ export default function LibraryWorkspace(props: {
                 <Show when={showPlayingBand()}>
                   <section
                     aria-labelledby="currently-playing-heading"
-                    class="app-active-band px-3.5 py-4 sm:px-5 sm:py-5"
+                    class="border-b border-(--ui-divider) bg-white/[0.018] px-3.5 py-4 sm:px-5 sm:py-5"
                   >
                     <div class="active-tray-head mb-3.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                       <h1
@@ -933,15 +957,9 @@ export default function LibraryWorkspace(props: {
                             iconOnly
                             aria-label="Scroll currently playing games left"
                             class="active-tray-edge-btn active-tray-edge-left"
-                            onClick={(e) => {
-                              const el = e.currentTarget
-                                .closest('.active-tray-wrap')
-                                ?.querySelector<HTMLElement>('[data-scroller]');
-                              el?.scrollBy({
-                                left: -Math.max(280, el.clientWidth * 0.68),
-                                behavior: 'smooth',
-                              });
-                            }}
+                            onClick={(e) =>
+                              scrollActiveTray(e.currentTarget, -1)
+                            }
                           >
                             <ArrowRight strokeWidth={1.6} aria-hidden="true" class="size-3.5 shrink-0 rotate-180 rtl:rotate-0" />
                           </GlassButton>
@@ -1127,15 +1145,9 @@ export default function LibraryWorkspace(props: {
                             iconOnly
                             aria-label="Scroll currently playing games right"
                             class="active-tray-edge-btn active-tray-edge-right"
-                            onClick={(e) => {
-                              const el = e.currentTarget
-                                .closest('.active-tray-wrap')
-                                ?.querySelector<HTMLElement>('[data-scroller]');
-                              el?.scrollBy({
-                                left: Math.max(280, el.clientWidth * 0.68),
-                                behavior: 'smooth',
-                              });
-                            }}
+                            onClick={(e) =>
+                              scrollActiveTray(e.currentTarget, 1)
+                            }
                           >
                             <ArrowRight strokeWidth={1.6} aria-hidden="true" class="size-3.5 shrink-0 rtl:rotate-180" />
                           </GlassButton>
@@ -1147,7 +1159,7 @@ export default function LibraryWorkspace(props: {
 
                 {/* Mobile status tabs strip — compact labels fit cleanly on 390px */}
                 <nav
-                  class="app-mobile-tabs no-scrollbar scroll-fade-r flex items-center gap-1.5 overflow-x-auto px-3.5 py-2.5 lg:hidden"
+                  class="app-mobile-tabs no-scrollbar scroll-fade-r flex items-center gap-1.5 overflow-x-auto overscroll-x-contain border-b border-(--ui-divider) bg-(--lg-topbar-bg) px-3.5 py-2.5 lg:hidden"
                   aria-label="Filter by status"
                 >
                   <GlassChip
@@ -1164,15 +1176,7 @@ export default function LibraryWorkspace(props: {
                       <GlassChip
                         variant="filter"
                         size="sm"
-                        active={
-                          railFilter().kind === 'status' &&
-                          (
-                            railFilter() as {
-                              kind: 'status';
-                              status: GameStatus;
-                            }
-                          ).status === status
-                        }
+                        active={activeStatusFilter() === status}
                         class="shrink-0 py-1.5"
                         onClick={() =>
                           handleSelectRailFilter({ kind: 'status', status })
@@ -1188,9 +1192,9 @@ export default function LibraryWorkspace(props: {
                 </nav>
 
                 {/* Filter & Sort Toolbar — Available Platforms + Playing On + Density + Sort */}
-                <div class="app-toolbar flex flex-wrap items-center gap-2 px-3.5 py-2.5 sm:px-5">
+                <div class="flex flex-wrap items-center gap-2 border-b border-(--ui-divider) px-3.5 py-2.5 sm:px-5">
                   <Show when={!showPlayingBand()}>
-                    <h1 class="app-view-heading mr-1 shrink-0 font-display text-[var(--ink-bone)]">
+                    <h1 class="mr-1 shrink-0 font-display text-[22px] leading-[1.2] font-semibold tracking-[-0.02em] text-(--ink-bone)">
                       {viewHeading()}
                     </h1>
                   </Show>
@@ -1205,11 +1209,10 @@ export default function LibraryWorkspace(props: {
                         const next = vals[0] ?? 'all';
                         setPlatformFilter(next);
                       }}
-                      class="app-platform-capsule flex min-w-0 items-center gap-1.5"
+                      class="app-platform-capsule no-scrollbar flex min-w-0 flex-[0_1_auto] items-center gap-0.5 overflow-x-auto overscroll-x-contain rounded-(--ui-radius-pill) border border-white/12 bg-(--lg-capsule-bg) p-[3px] shadow-[inset_0_1px_2px_rgba(0,0,0,0.32),inset_0_-1px_0_rgba(255,255,255,0.1)]"
                     >
                       <GlassChip
-                        variant="filter"
-                        size="sm"
+                        variant="capsule"
                         active={platformFilter() === 'all'}
                         class="shrink-0"
                         onClick={() => setPlatformFilter('all')}
@@ -1218,14 +1221,7 @@ export default function LibraryWorkspace(props: {
                       </GlassChip>
                       <For each={primaryPlatforms()}>
                         {(platform) => (
-                          <Toggle
-                            value={platform}
-                            class={glassChipClass({
-                              variant: 'filter',
-                              size: 'sm',
-                              class: 'shrink-0',
-                            })}
-                          >
+                          <Toggle value={platform} class={PLATFORM_CHIP_CLASS}>
                             {formatPlatformShort(platform)}
                           </Toggle>
                         )}
@@ -1236,9 +1232,7 @@ export default function LibraryWorkspace(props: {
                       <GlassSelect
                         items={overflowPlatformItems()}
                         value={
-                          overflowPlatforms().includes(platformFilter())
-                            ? platformFilter()
-                            : null
+                          isOverflowPlatformActive() ? platformFilter() : null
                         }
                         placeholder={`+${overflowPlatforms().length} more`}
                         onValueChange={(val) => {
@@ -1249,7 +1243,7 @@ export default function LibraryWorkspace(props: {
                           variant="chip"
                           size="sm"
                           aria-label="More available platforms"
-                          active={overflowPlatforms().includes(platformFilter())}
+                          active={isOverflowPlatformActive()}
                         >
                           <GlassSelectValue />
                         </GlassSelectTrigger>
@@ -1436,10 +1430,7 @@ export default function LibraryWorkspace(props: {
                                     ? 'true'
                                     : 'false'
                                 }
-                                class={[
-                                  'app-table-row app-table-grid group cursor-pointer items-center px-3.5 transition-colors md:px-5',
-                                  density() === 'compact' ? 'py-2.5' : 'py-3.5',
-                                ]}
+                                class={tableRowClass()}
                                 onClick={() => selectGame(game().id)}
                               >
                                 <SpectralMark status={game().status} />
@@ -1629,7 +1620,7 @@ export default function LibraryWorkspace(props: {
                     </div>
 
                     <Show when={filteredGames().length > visibleGames().length}>
-                      <div class="app-table-load-more flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
+                      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-white/8 bg-white/[0.015] px-4 py-3.5 sm:px-5">
                         <span class="tabular font-mono text-xs text-[var(--ink-muted)]">
                           Showing {formatCount(visibleGames().length)} of{' '}
                           {formatCount(filteredGames().length)} titles

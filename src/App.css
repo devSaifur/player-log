@@ -172,103 +172,6 @@
   display: none;
 }
 
-/* Navigation rail structural layout (calibrated to comfortable 110% visual scale) */
-.rail-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 9px;
-}
-.rail-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  cursor: pointer;
-  text-align: left;
-  font-family: var(--font-display);
-  line-height: 1;
-  color: var(--ink-bone);
-}
-.rail-brand-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
-  border-radius: 9999px;
-}
-.rail-total-pill {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--ink-muted);
-}
-
-.rail-nav {
-  flex: 1;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
-}
-.rail-nav::-webkit-scrollbar {
-  display: none;
-}
-
-.rail-count-zero {
-  opacity: 0.38;
-}
-
-.rail-medallion-row {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  gap: 11px;
-  cursor: pointer;
-  transition:
-    background-color 140ms var(--ease-out),
-    color 140ms var(--ease-out),
-    transform 120ms var(--ease-out);
-}
-.rail-medallion {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-  border-radius: 9999px;
-  transition:
-    background-color 140ms var(--ease-out),
-    color 140ms var(--ease-out),
-    box-shadow 140ms var(--ease-out);
-}
-
-.rail-hardware-row {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  gap: 11px;
-  cursor: pointer;
-  transition:
-    background-color 140ms var(--ease-out),
-    color 140ms var(--ease-out),
-    transform 120ms var(--ease-out);
-}
-.rail-hardware-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-  color: var(--row-tint, var(--ink-muted));
-  opacity: 0.88;
-  transition: opacity 140ms var(--ease-out);
-}
-.rail-hardware-row[data-active='true'] .rail-hardware-icon {
-  opacity: 1;
-}
-
 /* Safe-area inset padding for mobile drawers and edge-anchored bars */
 .app-drawer-rail .app-rail-shell,
 .ui-drawer-content--left .app-rail-shell {
@@ -385,8 +288,7 @@
     padding-bottom: 8px;
     gap: 8px;
   }
-  .app-topbar .app-search-group,
-  .app-topbar .ui-search-group {
+  .app-topbar .app-search-group {
     order: 10;
     flex: 1 0 100%;
   }
@@ -448,22 +350,8 @@
 
 /* Inspector footer layout */
 .inspector-footer {
-  border-top: 1px solid var(--border-hairline);
+  border-top: 1px solid var(--ui-divider);
   padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px));
-}
-.inspector-delete-btn {
-  display: flex;
-  width: 100%;
-  height: 36px;
-  cursor: pointer;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  transition:
-    transform 120ms var(--ease-plate),
-    background-color 140ms var(--ease-plate),
-    border-color 140ms var(--ease-plate),
-    color 140ms var(--ease-plate);
 }
 
 /* Currently Playing cover tray */
@@ -676,25 +564,6 @@
     transform 280ms var(--ease-plate),
     filter 200ms var(--ease-plate);
 }
-.active-cover-fallback {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 12px 16px 40px;
-  transition: filter 200ms var(--ease-plate);
-}
-.active-cover-monogram {
-  position: relative;
-  font-family: var(--font-display);
-  font-size: 80px;
-  line-height: 0.85;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  user-select: none;
-}
 .active-cover-scrim {
   position: absolute;
   inset: 0;
@@ -888,16 +757,14 @@
 }
 
 /* Modal dialog entrance */
-.ui-modal-backdrop,
-.conflict-modal-backdrop {
+.ui-modal-backdrop {
   opacity: 1;
   transition: opacity 200ms var(--ease-out);
   @starting-style {
     opacity: 0;
   }
 }
-.ui-modal-panel,
-.conflict-modal-panel {
+.ui-modal-panel {
   opacity: 1;
   transform: scale(1) translateY(0);
   transform-origin: center;
@@ -963,8 +830,6 @@
   [data-slot='alert-dialog-content'],
   .ui-modal-backdrop,
   .ui-modal-panel,
-  .conflict-modal-backdrop,
-  .conflict-modal-panel,
   [data-slot='toast'],
   .app-collapse-enter-inner,
   .app-empty-card,

@@ -11,6 +11,8 @@ export function CompletedDatePicker(props: {
       onChange={props.onChange}
       triggerAriaLabel="Choose completed date"
       todayValue={todayIsoDate()}
+      class="justify-end gap-1.5"
+      inputClass="text-right"
     />
   );
 }

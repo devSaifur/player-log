@@ -1,4 +1,5 @@
-export { cx } from './cx';
+export { cn, type ClassValue } from 'cn';
+export { cnVariants, type VariantProps, type VariantsConfig } from './variants';
 
 export {
   Button,
@@ -30,6 +31,7 @@ export {
   glassChipClass,
   type GlassBadgeProps,
   type GlassBadgeVariant,
+  type GlassChipClassOptions,
   type GlassChipProps,
   type GlassChipSize,
   type GlassChipVariant,
@@ -62,6 +64,7 @@ export {
   GlassNumberStepper,
   GlassSearchInput,
   GlassTextarea,
+  INNER_INPUT_RESET,
   NumberStepper,
   SearchInput,
   TextArea,
@@ -79,7 +82,9 @@ export {
   GlassSelectIndicator,
   GlassSelectItem,
   GlassSelectTrigger,
+  glassSelectTriggerClass,
   GlassSelectValue,
+  SELECT_CHEVRON_CLASS,
   type GlassSelectContentProps,
   type GlassSelectItemProps,
   type GlassSelectListData,
@@ -101,6 +106,7 @@ export {
 } from './GlassPopover';
 
 export {
+  DIALOG_TITLE_CLASS,
   GlassAlertDialog,
   GlassAlertDialogActions,
   GlassAlertDialogCancel,

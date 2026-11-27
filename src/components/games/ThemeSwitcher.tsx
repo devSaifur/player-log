@@ -58,7 +58,7 @@ export function ThemeSwitcher() {
         class="min-w-[244px] p-1.5"
       >
         <GlassSectionLabel size="xs" class="px-2.5 pt-1 pb-1.5">
-          Liquid Glass Theme
+          Theme
         </GlassSectionLabel>
         <For each={THEME_OPTIONS}>
           {(opt) => (
@@ -70,7 +70,7 @@ export function ThemeSwitcher() {
               <span class="flex min-w-0 flex-1 items-center gap-3">
                 <span
                   aria-hidden="true"
-                  class="app-theme-swatch inline-flex size-6 shrink-0 items-center justify-center border"
+                  class="inline-flex size-6 shrink-0 items-center justify-center rounded-(--ui-radius-xs) border border-white/24"
                   style={{ background: opt.surface }}
                 >
                   <GlassStatusDot size="md" color={opt.accent} />

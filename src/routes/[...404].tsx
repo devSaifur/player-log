@@ -8,6 +8,11 @@ import {
 } from '../components/ui';
 import { paths } from '../router';
 
+const BACK_LINK_CLASS = glassButtonClass({
+  variant: 'primary',
+  size: 'md',
+});
+
 export const route = {
   preload: () => httpStatus(404),
 } satisfies RouteDefinition;
@@ -24,13 +29,7 @@ export default function NotFound() {
         title="Page Not Found"
         description="We couldn't find that page. Head back to browse your library."
         action={
-          <a
-            href={paths()}
-            class={glassButtonClass({
-              variant: 'primary',
-              size: 'md',
-            })}
-          >
+          <a href={paths()} class={BACK_LINK_CLASS}>
             Back to PlayerLog
           </a>
         }

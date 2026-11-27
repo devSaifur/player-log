@@ -1,7 +1,9 @@
-import type { JSX } from '@solidjs/web';
+import { Dynamic, type JSX } from '@solidjs/web';
+import { cn, type ClassValue } from 'cn';
 import { Show } from 'solid-js';
-import { cx } from './cx';
 import { glassSurfaceClass } from './GlassSurface';
+
+const FRAMED_SURFACE_CLASS = glassSurfaceClass('card', 'w-full max-w-md p-8');
 
 export interface GlassEmptyStateProps {
   icon?: JSX.Element;
@@ -10,46 +12,32 @@ export interface GlassEmptyStateProps {
   action?: JSX.Element;
   framed?: boolean;
   headingAs?: 'h1' | 'h2' | 'p';
-  class?: string;
+  class?: ClassValue;
 }
 
 export function GlassEmptyState(props: GlassEmptyStateProps) {
   return (
     <div
-      class={cx(
+      class={cn(
         'flex flex-col items-center justify-center text-center',
-        props.framed
-          ? glassSurfaceClass('card', 'w-full max-w-md p-8')
-          : 'px-6 py-14',
+        props.framed ? FRAMED_SURFACE_CLASS : 'px-6 py-14',
         props.class,
       )}
     >
       <Show when={props.icon}>
         <div class="mb-3 flex items-center justify-center">{props.icon}</div>
       </Show>
-      <Show
-        when={props.headingAs === 'h1'}
-        fallback={
-          <Show
-            when={props.headingAs === 'h2'}
-            fallback={
-              <p class="font-display text-2xl font-semibold tracking-[-0.02em] text-[var(--ink-bone)]">
-                {props.title}
-              </p>
-            }
-          >
-            <h2 class="font-display text-2xl font-semibold tracking-[-0.02em] text-[var(--ink-bone)]">
-              {props.title}
-            </h2>
-          </Show>
-        }
+      <Dynamic
+        component={props.headingAs ?? 'p'}
+        class={cn(
+          'font-display font-semibold tracking-[-0.02em] text-(--ink-bone)',
+          props.headingAs === 'h1' ? 'text-3xl' : 'text-2xl',
+        )}
       >
-        <h1 class="font-display text-3xl font-semibold tracking-[-0.02em] text-[var(--ink-bone)]">
-          {props.title}
-        </h1>
-      </Show>
+        {props.title}
+      </Dynamic>
       <Show when={props.description}>
-        <p class="mt-2 max-w-md text-sm leading-relaxed text-[var(--ink-secondary)]">
+        <p class="mt-2 max-w-md text-sm leading-relaxed text-(--ink-secondary)">
           {props.description}
         </p>
       </Show>
